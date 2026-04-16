@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "generate-api": "ng-openapi-gen -i http://localhost:8080/v3/api-docs -o src/app/api"
   },
   "private": true,
   "dependencies": {
@@ -24,6 +25,8 @@
     "@angular/cli": "^21.2.7",
     "@angular/compiler-cli": "^21.2.0",
     "jsdom": "^28.0.0",
+    "ng-openapi": "^0.2.18",
+    "ng-openapi-gen": "^1.0.5",
     "prettier": "^3.8.1",
     "typescript": "~5.9.2",
     "vitest": "^4.0.8"
