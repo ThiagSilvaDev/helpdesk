@@ -1,0 +1,11 @@
+<section
+  class="bg-background grid min-h-dvh place-items-center p-4 sm:p-6"
+>
+    <app-login-form-card
+      class="w-full max-w-md"
+      [form]="loginForm"
+      [errorMessage]="errorMessage()"
+      [submitting]="submitting()"
+      (submitted)="submitForm()"
+    />
+</section>
