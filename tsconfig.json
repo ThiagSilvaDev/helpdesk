@@ -14,7 +14,13 @@
     "module": "preserve",
     "baseUrl": ".",
     "paths": {
-      "@app/*": ["./src/app/*"]
+      "@app/*": ["./src/app/*"],
+      "@spartan-ng/helm/card": ["./src/app/shared/ui/helm/card/src/index.ts"],
+      "@spartan-ng/helm/utils": ["./src/app/shared/ui/helm/utils/src/index.ts"],
+      "@spartan-ng/helm/button": ["./src/app/shared/ui/helm/button/src/index.ts"],
+      "@spartan-ng/helm/input": ["./src/app/shared/ui/helm/input/src/index.ts"],
+      "@spartan-ng/helm/label": ["./src/app/shared/ui/helm/label/src/index.ts"],
+      "@spartan-ng/helm/icon": ["./src/app/shared/ui/helm/icon/src/index.ts"]
     }
   },
   "angularCompilerOptions": {
