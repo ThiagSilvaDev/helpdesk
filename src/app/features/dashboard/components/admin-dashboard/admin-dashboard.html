@@ -1,0 +1,21 @@
+<div class="grid gap-8">
+  <app-dashboard-summary-cards [cards]="cards()" />
+
+  <app-tickets-table
+    [caption]="'The admin dashboard stays focused on open tickets that still need action.'"
+    [description]="ticketRows().length + ' ticket(s) currently visible on ' + dashboardPath() + '.'"
+    [eyebrow]="'Main Queue'"
+    [rows]="ticketRows()"
+    [sectionId]="'tickets'"
+    [title]="'TICKETS'"
+  />
+
+  <app-users-table
+    [caption]="'The full directory remains available here for staffing, audits, and escalation routing.'"
+    [description]="userRows().length + ' user(s) currently available in the dashboard directory.'"
+    [eyebrow]="'Directory'"
+    [rows]="userRows()"
+    [sectionId]="'admin'"
+    [title]="'Team directory'"
+  />
+</div>

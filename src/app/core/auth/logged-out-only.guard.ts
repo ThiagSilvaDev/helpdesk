@@ -11,5 +11,5 @@ export const loggedOutOnlyGuard: CanActivateFn = () => {
     return true;
   }
 
-  return router.parseUrl(appPaths.root);
+  return router.parseUrl(appPaths.dashboard);
 };

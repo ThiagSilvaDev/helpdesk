@@ -1,0 +1,130 @@
+import { computed, inject, Injectable } from '@angular/core';
+import type { UserResponse } from '@app/api/models';
+import {
+  DashboardMetricCard,
+  DashboardNavItem,
+  DashboardTicketRow,
+} from '../models/dashboard-view-model';
+import { isAdminRole, isTechnicianRole, isUserRole, USER_ROLE } from '../utils/role-utils';
+import {
+  mapDashboardCurrentUser,
+  mapDashboardTicketRow,
+  mapDashboardUserRow,
+} from '../utils/dashboard-formatters';
+import { DashboardDataService } from './dashboard-data.service';
+import { DashboardIdentityService } from './dashboard-identity.service';
+import { DashboardRelativeTimeService } from './dashboard-relative-time.service';
+
+@Injectable()
+export class DashboardFacade {
+  private readonly data = inject(DashboardDataService);
+  private readonly identity = inject(DashboardIdentityService);
+  private readonly relativeTime = inject(DashboardRelativeTimeService);
+
+  readonly currentUser = computed(() =>
+    mapDashboardCurrentUser(this.currentUserRecord(), this.currentUserRole()),
+  );
+
+  readonly isAdmin = computed(() => this.identity.roles().some(isAdminRole));
+
+  readonly adminCount = computed(
+    () =>
+      this.data.users().filter((user) => user.active !== false && isAdminRole(user.role)).length,
+  );
+
+  readonly clientCount = computed(
+    () => this.data.users().filter((user) => user.active !== false && isUserRole(user.role)).length,
+  );
+
+  readonly technicianCount = computed(
+    () =>
+      this.data.users().filter((user) => user.active !== false && isTechnicianRole(user.role))
+        .length,
+  );
+
+  readonly ticketRows = computed<DashboardTicketRow[]>(() =>
+    this.data
+      .tickets()
+      .map((ticket) =>
+        mapDashboardTicketRow(ticket, this.relativeTime.formatElapsedTime(ticket.createdAt)),
+      ),
+  );
+
+  readonly userRows = computed(() => this.data.users().map(mapDashboardUserRow));
+
+  private totalTickets = computed(() => this.ticketRows().length)
+  readonly totalUsers = computed(() => this.userRows().length);
+
+  readonly menuItems = computed<DashboardNavItem[]>(() => {
+    const items: DashboardNavItem[] = [
+      {
+        href: '#tickets',
+        icon: 'lucideTicket',
+        id: 'tickets',
+        title: 'Tickets',
+      },
+      {
+        href: '#technicians',
+        icon: 'lucideWrench',
+        id: 'technicians',
+        title: 'Technicians',
+      },
+      {
+        href: '#clients',
+        icon: 'lucideUsers',
+        id: 'clients',
+        title: 'Clients',
+      },
+    ];
+
+    if (this.isAdmin()) {
+      items.push({
+        href: '#admin',
+        icon: 'lucideShield',
+        id: 'admin',
+        title: 'Admin',
+      });
+    }
+
+    return items;
+  });
+
+  readonly summaryCards = computed<DashboardMetricCard[]>(() => {
+    const cards: DashboardMetricCard[] = [
+      {
+        description: 'All tickets.',
+        id: 'tickets',
+        title: 'Tickets',
+        value: this.totalTickets(),
+      },
+      {
+        description: 'Technicians count.',
+        id: 'technicians',
+        title: 'Technicians',
+        value: this.technicianCount(),
+      },
+      {
+        description: 'Users count.',
+        id: 'clients',
+        title: 'Clients',
+        value: this.clientCount(),
+      },
+    ];
+    return cards;
+  });
+
+  init(): void {
+    this.data.init();
+  }
+
+  private readonly currentUserRecord = computed<UserResponse | undefined>(() => {
+    const claims = this.identity.claims();
+    return this.data
+      .users()
+      .find((user) => claims.userId !== undefined && user.id === claims.userId);
+  });
+
+  private readonly currentUserRole = computed(
+    () => this.identity.roles()[0] ?? this.currentUserRecord()?.role ?? USER_ROLE,
+  );
+}

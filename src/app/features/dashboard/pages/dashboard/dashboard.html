@@ -1,0 +1,57 @@
+<div hlmSidebarWrapper class="mx-auto max-w7xl" style="--sidebar-width: 13rem;">
+  <app-dashboard-sidebar
+    [activeSection]="activeSection()"
+    [currentUser]="facade.currentUser()"
+    [menuItems]="facade.menuItems()"
+    (logoutRequested)="logout()"
+    (sectionSelected)="setActiveSection($event)"
+  />
+
+  <main hlmSidebarInset>
+    <div class="grid gap-8 p-4 sm:p-6 lg:p-8">
+      <div class="flex items-center gap-3">
+        <div class="grid gap-1">
+          <p class="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
+            Main View
+          </p>
+          <h2 class="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
+            Helpdesk overview
+          </h2>
+        </div>
+      </div>
+
+      <header class="grid gap-3">
+        <div class="grid gap-2">
+          <p class="text-muted-foreground max-w-3xl text-sm leading-6 sm:text-base">
+            Monitor the helpdesk workspace from one place. Angular now defers the heavier admin-only
+            dashboard until it is actually needed, while everyone else gets the lighter ticket view
+            immediately.
+          </p>
+        </div>
+      </header>
+
+      @if (facade.isAdmin()) {
+        @defer {
+          <app-admin-dashboard
+            [cards]="facade.summaryCards()"
+            [dashboardPath]="dashboardPath"
+            [ticketRows]="facade.ticketRows()"
+            [userRows]="facade.userRows()"
+          />
+        } @placeholder (minimum 250ms) {
+          <section
+            class="border-border/80 bg-card text-muted-foreground grid min-h-56 place-items-center rounded-xl border border-dashed px-6 py-10 text-center"
+          >
+            Loading the admin dashboard and team directory...
+          </section>
+        }
+      } @else {
+        <app-standard-dashboard
+          [cards]="facade.summaryCards()"
+          [dashboardPath]="dashboardPath"
+          [ticketRows]="facade.ticketRows()"
+        />
+      }
+    </div>
+  </main>
+</div>

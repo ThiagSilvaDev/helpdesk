@@ -28,10 +28,10 @@ describe('loggedOutOnlyGuard', () => {
     expect(result).toBe(true);
   });
 
-  it('redirects authenticated users to the app root', () => {
+  it('redirects authenticated users to the dashboard', () => {
     const result = configureGuard(true) as UrlTree;
     const router = TestBed.inject(Router);
 
-    expect(router.serializeUrl(result)).toBe(appPaths.root);
+    expect(router.serializeUrl(result)).toBe(appPaths.dashboard);
   });
 });

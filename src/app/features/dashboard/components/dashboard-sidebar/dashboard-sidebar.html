@@ -1,0 +1,94 @@
+<aside>
+  <hlm-sidebar collapsible="icon" variant="inset">
+    <div hlmSidebarHeader>
+      <div
+        class="flex items-center justify-between gap-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center"
+      >
+        <a
+          [routerLink]="dashboardPath"
+          hlmSidebarMenuButton
+          size="lg"
+          class="flex items-center min-w-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+        >
+          <div
+            class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg"
+          >
+            <ng-icon hlmIcon name="lucideHouse" size="sm" />
+          </div>
+
+          <div class="grid flex-1 text-left text-sm leading-tight ml-2 group-data-[collapsible=icon]:hidden">
+            <span class="truncate font-semibold">Helpdesk</span>
+            <span class="truncate text-xs text-sidebar-foreground/70">Dashboard</span>
+          </div>
+        </a>
+
+        <button
+          hlmSidebarTrigger
+          aria-label="Toggle dashboard sidebar"
+        ></button>
+      </div>
+    </div>
+
+    <div hlmSidebarSeparator></div>
+
+    <div hlmSidebarContent>
+      <div hlmSidebarGroup>
+        <div hlmSidebarGroupLabel>Workspace</div>
+        <div hlmSidebarGroupContent>
+          <ul hlmSidebarMenu>
+            @for (item of menuItems(); track item.id) {
+              <li hlmSidebarMenuItem>
+                <a
+                  hlmSidebarMenuButton
+                  [href]="item.href"
+                  [isActive]="activeSection() === item.id"
+                  (click)="selectSection(item.id)"
+                >
+                  <ng-icon hlmIcon [name]="item.icon"/>
+                  <span>{{ item.title }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div hlmSidebarFooter>
+      <ul hlmSidebarMenu>
+        <li hlmSidebarMenuItem>
+          <button hlmSidebarMenuButton [hlmDropdownMenuTrigger]="footerMenu" size="lg">
+            <div
+              class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg text-xs font-semibold"
+            >
+              {{ getUserInitials(currentUser().name) }}
+            </div>
+            <div class="grid flex-1 text-left text-sm leading-tight">
+              <span class="truncate font-medium">{{ currentUser().name }}</span>
+              <span class="truncate text-xs text-sidebar-foreground/70">{{
+                  currentUser().email
+                }}</span>
+            </div>
+            <ng-icon hlmIcon name="lucideChevronUp" class="ml-auto"/>
+          </button>
+        </li>
+      </ul>
+
+      <ng-template #footerMenu>
+        <div hlmDropdownMenu class="w-48">
+          <div hlmDropdownMenuLabel>
+            <div class="grid gap-0.5">
+              <span class="font-medium">{{ currentUser().name }}</span>
+              <span class="text-muted-foreground text-xs">{{ currentUser().roleLabel }}</span>
+            </div>
+          </div>
+          <div hlmDropdownMenuSeparator></div>
+          <button hlmDropdownMenuItem (triggered)="requestLogout()">
+            <ng-icon hlmIcon name="lucideLogOut"/>
+            <span>Log out</span>
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </hlm-sidebar>
+</aside>

@@ -1,19 +1,54 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { Api } from '@app/api/api';
 import { login } from '../../api/functions';
 import type { AuthResponse, LoginRequest } from '../../api/models';
 import { StrictHttpResponse } from '@app/api/strict-http-response';
+import { Router } from '@angular/router';
+import { appPaths } from '@app/app.paths';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   private readonly api = inject(Api);
+  private readonly router = inject(Router);
   private readonly tokenStorageKey = 'auth.token';
   private readonly _token = signal<string | null>(this.readStoredToken());
+  private expirationTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
   readonly token = this._token.asReadonly();
-  readonly isAuthenticated = computed(() => this.token() !== null);
+  readonly tokenPayload = computed<Record<string, unknown> | null>(() => {
+    const token = this.token();
+    return token ? this.decodeJwtPayload(token) : null;
+  });
+  readonly tokenExpiresAt = computed<number | null>(() => this.readTokenExpiration(this.tokenPayload()));
+  readonly isAuthenticated = computed(
+    () => this.token() !== null && !this.isTokenExpired(this.tokenExpiresAt()),
+  );
+
+  constructor() {
+    effect((onCleanup) => {
+      const token = this.token();
+      const expiresAt = this.tokenExpiresAt();
+
+      this.clearExpirationTimeout();
+      if (!token || expiresAt === null) {
+        return;
+      }
+
+      const timeoutMs = expiresAt - Date.now();
+      if (timeoutMs <= 0) {
+        void this.handleExpiredSession();
+        return;
+      }
+
+      this.expirationTimeoutId = setTimeout(() => {
+        void this.handleExpiredSession();
+      }, timeoutMs);
+
+      onCleanup(() => this.clearExpirationTimeout());
+    });
+  }
 
   async login(payload: LoginRequest): Promise<AuthResponse> {
     try {
@@ -39,6 +74,10 @@ export class AuthService {
     this.clearToken();
   }
 
+  async expireSession(): Promise<void> {
+    await this.handleExpiredSession();
+  }
+
   private persistToken(token: string): void {
     const normalizedToken = token.trim();
     this._token.set(normalizedToken);
@@ -50,6 +89,7 @@ export class AuthService {
 
   private clearToken(): void {
     this._token.set(null);
+    this.clearExpirationTimeout();
 
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(this.tokenStorageKey);
@@ -63,5 +103,69 @@ export class AuthService {
 
     const storedToken = localStorage.getItem(this.tokenStorageKey);
     return storedToken?.trim() || null;
+  }
+
+  private decodeJwtPayload(token: string): Record<string, unknown> | null {
+    const parts = token.split('.');
+    if (parts.length < 2) {
+      return null;
+    }
+
+    try {
+      const normalizedPayload = parts[1].replaceAll('-', '+').replaceAll('_', '/');
+      const paddedPayload = normalizedPayload.padEnd(
+        normalizedPayload.length + ((4 - (normalizedPayload.length % 4)) % 4),
+        '=',
+      );
+      const decodedPayload = atob(paddedPayload);
+      const parsedPayload = JSON.parse(decodedPayload);
+
+      return typeof parsedPayload === 'object' && parsedPayload !== null ? parsedPayload : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private readTokenExpiration(payload: Record<string, unknown> | null): number | null {
+    if (!payload) {
+      return null;
+    }
+
+    const exp = payload['exp'];
+    if (typeof exp === 'number' && Number.isFinite(exp)) {
+      return exp * 1000;
+    }
+
+    if (typeof exp === 'string' && /^\d+$/.test(exp)) {
+      return Number(exp) * 1000;
+    }
+
+    return null;
+  }
+
+  private isTokenExpired(expiresAt: number | null): boolean {
+    return expiresAt !== null && expiresAt <= Date.now();
+  }
+
+  private clearExpirationTimeout(): void {
+    if (this.expirationTimeoutId !== null) {
+      clearTimeout(this.expirationTimeoutId);
+      this.expirationTimeoutId = null;
+    }
+  }
+
+  private async handleExpiredSession(): Promise<void> {
+    const expiresAt = this.tokenExpiresAt();
+    if (!this.token() || !this.isTokenExpired(expiresAt)) {
+      return;
+    }
+
+    const returnUrl = this.router.url.startsWith(appPaths.login) ? null : this.router.url;
+    this.clearToken();
+
+    await this.router.navigate([appPaths.login], {
+      queryParams: returnUrl ? { returnUrl } : undefined,
+      replaceUrl: true,
+    });
   }
 }
