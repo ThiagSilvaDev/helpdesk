@@ -52,8 +52,14 @@ export class DashboardFacade {
   );
 
   readonly userRows = computed(() => this.data.users().map(mapDashboardUserRow));
+  readonly technicianRows = computed(() =>
+    this.data
+      .users()
+      .filter((user) => isTechnicianRole(user.role))
+      .map(mapDashboardUserRow),
+  );
 
-  private totalTickets = computed(() => this.ticketRows().length)
+  private totalTickets = computed(() => this.ticketRows().length);
   readonly totalUsers = computed(() => this.userRows().length);
 
   readonly menuItems = computed<DashboardNavItem[]>(() => {
@@ -65,9 +71,9 @@ export class DashboardFacade {
         title: 'Tickets',
       },
       {
-        fragment: 'technicians',
         icon: 'lucideWrench',
         id: 'technicians',
+        path: appPaths.technicians,
         title: 'Technicians',
       },
       {

@@ -10,6 +10,12 @@ export const DASHBOARD_ROUTES: Routes = [
     loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.DashboardPage),
   },
   {
+    path: appRoutePaths.technicians,
+    canActivate: [authGuard],
+    title: 'Technicians | Helpdesk',
+    loadComponent: () => import('./pages/technicians/technicians').then((m) => m.TechniciansPage),
+  },
+  {
     path: appRoutePaths.tickets,
     canActivate: [authGuard],
     title: 'Tickets | Helpdesk',
