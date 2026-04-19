@@ -1,4 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
+import { appPaths } from '@app/app.paths';
 import type { UserResponse } from '@app/api/models';
 import {
   DashboardMetricCard,
@@ -58,19 +59,19 @@ export class DashboardFacade {
   readonly menuItems = computed<DashboardNavItem[]>(() => {
     const items: DashboardNavItem[] = [
       {
-        href: '#tickets',
         icon: 'lucideTicket',
         id: 'tickets',
+        path: appPaths.tickets,
         title: 'Tickets',
       },
       {
-        href: '#technicians',
+        fragment: 'technicians',
         icon: 'lucideWrench',
         id: 'technicians',
         title: 'Technicians',
       },
       {
-        href: '#clients',
+        fragment: 'clients',
         icon: 'lucideUsers',
         id: 'clients',
         title: 'Clients',
@@ -79,7 +80,7 @@ export class DashboardFacade {
 
     if (this.isAdmin()) {
       items.push({
-        href: '#admin',
+        fragment: 'admin',
         icon: 'lucideShield',
         id: 'admin',
         title: 'Admin',

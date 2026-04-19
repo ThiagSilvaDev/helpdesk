@@ -9,4 +9,10 @@ export const DASHBOARD_ROUTES: Routes = [
     title: 'Dashboard | Helpdesk',
     loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.DashboardPage),
   },
+  {
+    path: appRoutePaths.tickets,
+    canActivate: [authGuard],
+    title: 'Tickets | Helpdesk',
+    loadComponent: () => import('./pages/tickets/tickets').then((m) => m.TicketsPage),
+  },
 ];

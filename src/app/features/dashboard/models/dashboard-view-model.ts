@@ -8,9 +8,10 @@ export type DashboardMetricCard = {
 };
 
 export type DashboardNavItem = {
-  href: string;
+  fragment?: string;
   icon: 'lucideShield' | 'lucideTicket' | 'lucideUsers' | 'lucideWrench';
   id: DashboardSectionId;
+  path?: string;
   title: string;
 };
 

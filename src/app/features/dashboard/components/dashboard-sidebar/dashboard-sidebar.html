@@ -38,15 +38,28 @@
           <ul hlmSidebarMenu>
             @for (item of menuItems(); track item.id) {
               <li hlmSidebarMenuItem>
-                <a
-                  hlmSidebarMenuButton
-                  [href]="item.href"
-                  [isActive]="activeSection() === item.id"
-                  (click)="selectSection(item.id)"
-                >
-                  <ng-icon hlmIcon [name]="item.icon"/>
-                  <span>{{ item.title }}</span>
-                </a>
+                @if (item.path; as path) {
+                  <a
+                    hlmSidebarMenuButton
+                    [routerLink]="path"
+                    [isActive]="activeSection() === item.id"
+                    (click)="selectSection(item.id)"
+                  >
+                    <ng-icon hlmIcon [name]="item.icon"/>
+                    <span>{{ item.title }}</span>
+                  </a>
+                } @else if (item.fragment; as fragment) {
+                  <a
+                    hlmSidebarMenuButton
+                    [routerLink]="dashboardPath"
+                    [fragment]="fragment"
+                    [isActive]="activeSection() === item.id"
+                    (click)="selectSection(item.id)"
+                  >
+                    <ng-icon hlmIcon [name]="item.icon"/>
+                    <span>{{ item.title }}</span>
+                  </a>
+                }
               </li>
             }
           </ul>
