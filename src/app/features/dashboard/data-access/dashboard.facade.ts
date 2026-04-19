@@ -52,6 +52,12 @@ export class DashboardFacade {
   );
 
   readonly userRows = computed(() => this.data.users().map(mapDashboardUserRow));
+  readonly clientRows = computed(() =>
+    this.data
+      .users()
+      .filter((user) => isUserRole(user.role))
+      .map(mapDashboardUserRow),
+  );
   readonly technicianRows = computed(() =>
     this.data
       .users()
@@ -77,9 +83,9 @@ export class DashboardFacade {
         title: 'Technicians',
       },
       {
-        fragment: 'clients',
         icon: 'lucideUsers',
         id: 'clients',
+        path: appPaths.clients,
         title: 'Clients',
       },
     ];

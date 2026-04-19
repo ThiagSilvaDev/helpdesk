@@ -4,6 +4,12 @@ import { authGuard } from '@app/core/auth/auth.guard';
 
 export const DASHBOARD_ROUTES: Routes = [
   {
+    path: appRoutePaths.clients,
+    canActivate: [authGuard],
+    title: 'Clients | Helpdesk',
+    loadComponent: () => import('./pages/clients/clients').then((m) => m.ClientsPage),
+  },
+  {
     path: appRoutePaths.dashboard,
     canActivate: [authGuard],
     title: 'Dashboard | Helpdesk',

@@ -1,0 +1,43 @@
+<div hlmSidebarWrapper class="mx-auto max-w7xl" style="--sidebar-width: 13rem;">
+  <app-dashboard-sidebar
+    [activeSection]="activeSection"
+    [currentUser]="facade.currentUser()"
+    [menuItems]="facade.menuItems()"
+    (logoutRequested)="logout()"
+  />
+
+  <main hlmSidebarInset>
+    <div class="grid gap-8 p-4 sm:p-6 lg:p-8">
+      <div class="flex items-center gap-3">
+        <div class="grid gap-1">
+          <p class="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
+            Client Workspace
+          </p>
+          <h2 class="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
+            Clients directory
+          </h2>
+        </div>
+      </div>
+
+      <header class="grid gap-3">
+        <div class="grid gap-2">
+          <p class="text-muted-foreground max-w-3xl text-sm leading-6 sm:text-base">
+            Review client accounts in a dedicated view so customer coverage, status checks, and
+            escalation context stay separate from ticket triage.
+          </p>
+        </div>
+      </header>
+
+      <app-dashboard-summary-cards [cards]="facade.summaryCards()" />
+
+      <app-users-table
+        [caption]="'Use this route to review client accounts without mixing them into the staff directory.'"
+        [description]="facade.clientRows().length + ' client(s) currently visible on ' + clientsPath + '.'"
+        [eyebrow]="'Accounts'"
+        [rows]="facade.clientRows()"
+        [sectionId]="'clients'"
+        [title]="'Clients'"
+      />
+    </div>
+  </main>
+</div>
