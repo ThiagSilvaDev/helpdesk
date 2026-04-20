@@ -92,9 +92,9 @@ export class DashboardFacade {
 
     if (this.isAdmin()) {
       items.push({
-        fragment: 'admin',
         icon: 'lucideShield',
         id: 'admin',
+        path: appPaths.admin,
         title: 'Admin',
       });
     }

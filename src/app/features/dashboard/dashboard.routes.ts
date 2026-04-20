@@ -1,8 +1,15 @@
 import { Routes } from '@angular/router';
 import { appRoutePaths } from '@app/app.paths';
+import { adminGuard } from '@app/core/auth/admin.guard';
 import { authGuard } from '@app/core/auth/auth.guard';
 
 export const DASHBOARD_ROUTES: Routes = [
+  {
+    path: appRoutePaths.admin,
+    canActivate: [authGuard, adminGuard],
+    title: 'Admin | Helpdesk',
+    loadComponent: () => import('./pages/admin/admin').then((m) => m.AdminPage),
+  },
   {
     path: appRoutePaths.clients,
     canActivate: [authGuard],

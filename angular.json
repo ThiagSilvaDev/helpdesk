@@ -59,7 +59,8 @@
               "buildTarget": "frontend-helpdesk:build:production"
             },
             "development": {
-              "buildTarget": "frontend-helpdesk:build:development"
+              "buildTarget": "frontend-helpdesk:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

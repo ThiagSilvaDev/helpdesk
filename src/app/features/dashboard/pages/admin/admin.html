@@ -1,0 +1,221 @@
+<div hlmSidebarWrapper class="mx-auto max-w7xl" style="--sidebar-width: 13rem;">
+  <app-dashboard-sidebar
+    [activeSection]="activeSection"
+    [currentUser]="facade.currentUser()"
+    [menuItems]="facade.menuItems()"
+    (logoutRequested)="logout()"
+  />
+
+  <main hlmSidebarInset>
+    <div class="grid gap-8 p-4 sm:p-6 lg:p-8">
+      <div class="flex items-center justify-between gap-4">
+        <div class="grid gap-1">
+          <p class="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
+            Admin Workspace
+          </p>
+          <h2 class="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
+            System metrics
+          </h2>
+        </div>
+
+        <button hlmBtn variant="outline" type="button" (click)="refreshMetrics()">
+          Refresh
+        </button>
+      </div>
+
+      <header class="grid gap-3">
+        <div class="grid gap-2">
+          <p class="text-muted-foreground max-w-3xl text-sm leading-6 sm:text-base">
+            Review live backend health and metrics through the generated admin system API. This
+            page samples the most useful exposed metrics and shows the full metric catalog returned
+            by `/api/admin/system`.
+          </p>
+        </div>
+      </header>
+
+      <section aria-label="Metrics summary" class="grid gap-4 md:grid-cols-3">
+        <article hlmCard class="border-border/80 bg-card">
+          <div hlmCardHeader class="grid gap-2">
+            <p class="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
+              Health
+            </p>
+            <div class="text-card-foreground text-3xl font-semibold tracking-tight">
+              {{ metrics.health()?.status ?? 'Unavailable' }}
+            </div>
+            <p hlmCardDescription>Current health status from `/api/admin/system/health`.</p>
+          </div>
+        </article>
+
+        <article hlmCard class="border-border/80 bg-card">
+          <div hlmCardHeader class="grid gap-2">
+            <p class="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
+              Exposed metrics
+            </p>
+            <div class="text-card-foreground text-3xl font-semibold tracking-tight">
+              {{ metrics.exposedMetricCount() }}
+            </div>
+            <p hlmCardDescription>Metric names currently exposed by `/api/admin/system/metrics`.</p>
+          </div>
+        </article>
+
+        <article hlmCard class="border-border/80 bg-card">
+          <div hlmCardHeader class="grid gap-2">
+            <p class="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
+              Sampled details
+            </p>
+            <div class="text-card-foreground text-3xl font-semibold tracking-tight">
+              {{ metrics.sampledMetricCount() }}
+            </div>
+            <p hlmCardDescription>Detailed metrics loaded for the current admin overview.</p>
+          </div>
+        </article>
+      </section>
+
+      @if (metrics.loading()) {
+        <section
+          hlmCard
+          class="border-border/80 bg-card text-muted-foreground grid min-h-48 place-items-center rounded-xl border border-dashed px-6 py-10 text-center"
+        >
+          Loading system metrics...
+        </section>
+      } @else if (metrics.error(); as error) {
+        <section hlmCard class="border-rose-200 bg-rose-50/60">
+          <div hlmCardHeader class="grid gap-2">
+            <h3 hlmCardTitle class="text-rose-800">Metrics unavailable</h3>
+            <p hlmCardDescription class="text-rose-700">
+              {{ error }}
+            </p>
+          </div>
+        </section>
+      } @else {
+        <section class="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+          <article hlmCard class="border-border/80 bg-card overflow-hidden">
+            <div hlmCardHeader class="grid gap-2 border-b border-border/70">
+              <p class="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
+                Sampled metrics
+              </p>
+              <div class="grid gap-1">
+                <h3 hlmCardTitle class="text-2xl">Detailed readings</h3>
+                <p hlmCardDescription>
+                  Selected from the admin system catalog to surface the most relevant runtime signals.
+                </p>
+              </div>
+            </div>
+
+            <div hlmCardContent class="grid gap-4 p-4 sm:p-6">
+              @for (metric of metrics.sampledMetrics(); track metric.name) {
+                <article class="border-border/70 grid gap-3 rounded-xl border p-4">
+                  <div class="grid gap-1">
+                    <h4 class="text-base font-semibold">{{ metric.name }}</h4>
+                    <p class="text-muted-foreground text-sm">{{ metric.description }}</p>
+                  </div>
+
+                  <div class="grid gap-2 sm:grid-cols-2">
+                    @for (measurement of metric.measurements; track measurement.label) {
+                      <div class="bg-muted/40 rounded-lg px-3 py-2">
+                        <p class="text-muted-foreground text-xs uppercase tracking-[0.16em]">
+                          {{ measurement.label }}
+                        </p>
+                        <p class="text-foreground text-lg font-semibold">
+                          {{ measurement.value }}
+                        </p>
+                      </div>
+                    }
+                  </div>
+
+                  @if (metric.tags.length > 0) {
+                    <div class="grid gap-1">
+                      <p class="text-muted-foreground text-xs uppercase tracking-[0.16em]">
+                        Available tags
+                      </p>
+                      <ul class="text-sm leading-6">
+                        @for (tag of metric.tags; track tag) {
+                          <li>{{ tag }}</li>
+                        }
+                      </ul>
+                    </div>
+                  }
+                </article>
+              } @empty {
+                <p class="text-muted-foreground text-sm">
+                  No detailed metric samples are currently available.
+                </p>
+              }
+            </div>
+          </article>
+
+          <div class="grid gap-4">
+            <article hlmCard class="border-border/80 bg-card overflow-hidden">
+              <div hlmCardHeader class="grid gap-2 border-b border-border/70">
+                <p class="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
+                  Health components
+                </p>
+                <div class="grid gap-1">
+                  <h3 hlmCardTitle class="text-2xl">Subsystem status</h3>
+                  <p hlmCardDescription>
+                    Component statuses returned by `/api/admin/system/health`.
+                  </p>
+                </div>
+              </div>
+
+              <div hlmCardContent class="grid gap-3 p-4 sm:p-6">
+                <div
+                  [class]="getHealthStatusClass(metrics.health()?.status ?? 'UNKNOWN')"
+                  class="inline-flex w-fit items-center rounded-full border px-3 py-1 text-sm font-medium"
+                >
+                  Overall: {{ metrics.health()?.status ?? 'UNKNOWN' }}
+                </div>
+
+                <ul class="grid gap-2">
+                  @for (component of metrics.health()?.components ?? []; track component.name) {
+                    <li class="border-border/70 flex items-center justify-between rounded-lg border px-3 py-2">
+                      <span class="font-medium">{{ component.name }}</span>
+                      <span
+                        [class]="getHealthStatusClass(component.status)"
+                        class="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium"
+                      >
+                        {{ component.status }}
+                      </span>
+                    </li>
+                  } @empty {
+                    <li class="text-muted-foreground text-sm">
+                      No component-level health details were returned.
+                    </li>
+                  }
+                </ul>
+              </div>
+            </article>
+
+            <article hlmCard class="border-border/80 bg-card overflow-hidden">
+              <div hlmCardHeader class="grid gap-2 border-b border-border/70">
+                <p class="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
+                  Metric catalog
+                </p>
+                <div class="grid gap-1">
+                  <h3 hlmCardTitle class="text-2xl">Available metric names</h3>
+                  <p hlmCardDescription>
+                    Full metric list currently exposed by `/api/admin/system/metrics`.
+                  </p>
+                </div>
+              </div>
+
+              <div hlmCardContent class="p-4 sm:p-6">
+                <ul class="grid gap-x-4 gap-y-2 text-sm leading-6 sm:grid-cols-2">
+                  @for (name of metrics.metricNames(); track name) {
+                    <li class="border-border/60 rounded-lg border px-3 py-2 font-mono text-xs">
+                      {{ name }}
+                    </li>
+                  } @empty {
+                    <li class="text-muted-foreground text-sm">
+                      No metric names were returned.
+                    </li>
+                  }
+                </ul>
+              </div>
+            </article>
+          </div>
+        </section>
+      }
+    </div>
+  </main>
+</div>
