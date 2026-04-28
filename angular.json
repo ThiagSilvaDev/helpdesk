@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "frontend-helpdesk": {
+    "helpdesk-web": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -56,10 +56,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "frontend-helpdesk:build:production"
+              "buildTarget": "helpdesk-web:build:production"
             },
             "development": {
-              "buildTarget": "frontend-helpdesk:build:development",
+              "buildTarget": "helpdesk-web:build:development",
               "proxyConfig": "proxy.conf.json"
             }
           },
