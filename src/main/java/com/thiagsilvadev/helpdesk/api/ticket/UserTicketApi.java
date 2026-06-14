@@ -8,7 +8,6 @@ import com.thiagsilvadev.helpdesk.dto.ticket.UpdateTicketRequest;
 import com.thiagsilvadev.helpdesk.security.web.CurrentUserId;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -32,33 +31,29 @@ public interface UserTicketApi {
 
     @PostMapping
     @Operation(operationId = "createAuthenticatedUserTicket")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Ticket created"),
-        @ApiResponse(responseCode = "400", ref = "BadRequest")
-    })
+    @ApiResponse(responseCode = "201", description = "Ticket created")
+    @ApiResponse(responseCode = "400", ref = "BadRequest")
     ResponseEntity<TicketResponse> createTicketAsUser(
             @RequestBody @Valid CreateUserTicketRequest userRequest, @CurrentUserId Long userId);
 
     @GetMapping("/{ticketId}")
     @Operation(operationId = "getAuthenticatedUserTicketById")
     @ApiByIdErrors
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "Ticket found")})
+    @ApiResponse(responseCode = "200", description = "Ticket found")
     ResponseEntity<TicketResponse> getTicketByIdForAuthenticatedUser(
             @PathVariable Long ticketId, @CurrentUserId Long userId);
 
     @GetMapping
     @Operation(operationId = "listAuthenticatedUserTickets")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "Own tickets retrieved")})
+    @ApiResponse(responseCode = "200", description = "Own tickets retrieved")
     ResponseEntity<Page<TicketResponse>> listAuthenticatedUserTickets(
             @CurrentUserId Long userId, @ParameterObject Pageable pageable);
 
     @PutMapping("/{id}")
     @Operation(operationId = "updateAuthenticatedUserTicket")
     @ApiByIdErrors
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Ticket updated"),
-        @ApiResponse(responseCode = "422", ref = "UnprocessableEntity")
-    })
+    @ApiResponse(responseCode = "200", description = "Ticket updated")
+    @ApiResponse(responseCode = "422", ref = "UnprocessableEntity")
     ResponseEntity<TicketResponse> updateTicketAsUser(
             @PathVariable Long id, @RequestBody @Valid UpdateTicketRequest request);
 }

@@ -8,7 +8,6 @@ import com.thiagsilvadev.helpdesk.dto.ticketcomment.UpdateTicketCommentRequest;
 import com.thiagsilvadev.helpdesk.security.web.CurrentUserId;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -34,7 +33,7 @@ public interface TicketCommentApi {
     @PostMapping
     @Operation(operationId = "createTicketComment")
     @ApiByIdErrors
-    @ApiResponses({@ApiResponse(responseCode = "201", description = "Comment created")})
+    @ApiResponse(responseCode = "201", description = "Comment created")
     ResponseEntity<TicketCommentResponse> createTicketComment(
             @PathVariable Long ticketId,
             @RequestBody @Valid CreateTicketCommentRequest request,
@@ -43,14 +42,14 @@ public interface TicketCommentApi {
     @GetMapping
     @Operation(operationId = "listTicketComments")
     @ApiByIdErrors
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "Comments retrieved")})
+    @ApiResponse(responseCode = "200", description = "Comments retrieved")
     ResponseEntity<Page<TicketCommentResponse>> listTicketComments(
             @PathVariable Long ticketId, @ParameterObject Pageable pageable);
 
     @PutMapping("/{commentId}")
     @Operation(operationId = "updateTicketComment")
     @ApiByIdErrors
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "Comment updated")})
+    @ApiResponse(responseCode = "200", description = "Comment updated")
     ResponseEntity<TicketCommentResponse> updateTicketComment(
             @PathVariable Long ticketId,
             @PathVariable Long commentId,
@@ -59,6 +58,6 @@ public interface TicketCommentApi {
     @DeleteMapping("/{commentId}")
     @Operation(operationId = "deleteTicketComment")
     @ApiByIdErrors
-    @ApiResponses({@ApiResponse(responseCode = "204", description = "Comment deleted")})
+    @ApiResponse(responseCode = "204", description = "Comment deleted")
     ResponseEntity<Void> deleteTicketComment(@PathVariable Long ticketId, @PathVariable Long commentId);
 }

@@ -6,7 +6,6 @@ import com.thiagsilvadev.helpdesk.dto.adminsystem.AdminSystemMetricDetailRespons
 import com.thiagsilvadev.helpdesk.dto.adminsystem.AdminSystemMetricNamesResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
@@ -23,19 +22,17 @@ public interface AdminSystemApi {
 
     @GetMapping("/health")
     @Operation(operationId = "getAdminSystemHealth")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "Health retrieved")})
+    @ApiResponse(responseCode = "200", description = "Health retrieved")
     ResponseEntity<AdminSystemHealthResponse> getAdminSystemHealth();
 
     @GetMapping("/metrics")
     @Operation(operationId = "listAdminSystemMetricNames")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "Metric names retrieved")})
+    @ApiResponse(responseCode = "200", description = "Metric names retrieved")
     ResponseEntity<AdminSystemMetricNamesResponse> listAdminSystemMetricNames();
 
     @GetMapping("/metrics/{metricName}")
     @Operation(operationId = "getAdminSystemMetric")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Metric retrieved"),
-        @ApiResponse(responseCode = "404", ref = "NotFound")
-    })
+    @ApiResponse(responseCode = "200", description = "Metric retrieved")
+    @ApiResponse(responseCode = "404", ref = "NotFound")
     ResponseEntity<AdminSystemMetricDetailResponse> getAdminSystemMetricByName(@PathVariable String metricName);
 }
