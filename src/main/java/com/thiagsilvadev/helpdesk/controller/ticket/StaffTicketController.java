@@ -35,8 +35,8 @@ public class StaffTicketController implements StaffTicketApi {
     public ResponseEntity<TicketResponse> createTicketAsStaff(
             @RequestBody @Valid CreateStaffTicketRequest request, @CurrentUserId Long userId) {
         TicketResponse newTicket = ticketCommandService.createByStaff(request, userId);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}")
+        URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/api/staff/tickets/{id}")
                 .buildAndExpand(newTicket.id())
                 .toUri();
 

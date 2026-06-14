@@ -30,8 +30,8 @@ public class UserController implements UserApi {
     @Override
     public ResponseEntity<UserResponse> createUser(@RequestBody @Valid CreateUserRequest request) {
         UserResponse createdUser = userService.create(request);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}")
+        URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/api/users/{id}")
                 .buildAndExpand(createdUser.id())
                 .toUri();
 

@@ -32,9 +32,9 @@ public class TicketCommentController implements TicketCommentApi {
             @RequestBody @Valid CreateTicketCommentRequest request,
             @CurrentUserId Long userId) {
         TicketCommentResponse comment = ticketCommentService.create(ticketId, request, userId);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{commentId}")
-                .buildAndExpand(comment.id())
+        URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/api/tickets/{ticketId}/comments/{commentId}")
+                .buildAndExpand(ticketId, comment.id())
                 .toUri();
 
         return ResponseEntity.status(HttpStatus.CREATED).location(location).body(comment);

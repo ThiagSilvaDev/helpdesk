@@ -33,8 +33,8 @@ public class UserTicketController implements UserTicketApi {
     public ResponseEntity<TicketResponse> createTicketAsUser(
             @RequestBody @Valid CreateUserTicketRequest userRequest, @CurrentUserId Long userId) {
         TicketResponse newTicket = ticketCommandService.createByUser(userRequest, userId);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}")
+        URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/api/users/tickets/{id}")
                 .buildAndExpand(newTicket.id())
                 .toUri();
 
