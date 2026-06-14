@@ -3,8 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { email, form, minLength, required, submit } from '@angular/forms/signals';
 import { appPaths } from '@app/app.paths';
-import { LoginRequest } from '@app/api/models/login-request';
-import { ProblemDetail } from '@app/api/models/problem-detail';
+import type { AuthLoginRequest, ProblemDetail } from '@app/api/generated/models';
 import { AuthService } from '@app/core/auth/auth-service';
 import { LoginFormCardComponent } from '../../components/login-form-card/login-form-card';
 import { LoginForm } from '../../models/login-form';
@@ -19,7 +18,7 @@ export class LoginPage {
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
-  protected readonly loginPayload = signal<LoginRequest>({
+  protected readonly loginPayload = signal<AuthLoginRequest>({
     email: '',
     password: '',
   });

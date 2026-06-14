@@ -1,4 +1,4 @@
 import { FieldTree } from '@angular/forms/signals';
-import { LoginRequest } from '../../../api/models/login-request';
+import type { AuthLoginRequest } from '../../../api/generated/models';
 
-export type LoginForm = FieldTree<LoginRequest>;
+export type LoginForm = FieldTree<AuthLoginRequest>;

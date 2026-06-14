@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import type { Roles } from '@app/api/models';
+import type { Roles } from '@app/api/generated/models';
 import { AuthService } from '@app/core/auth/auth-service';
 import { DashboardIdentityService } from './dashboard-identity.service';
 

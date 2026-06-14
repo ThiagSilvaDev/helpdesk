@@ -1,11 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Api } from '@app/api/api';
-import { getAdminSystemHealth, getAdminSystemMetric, listAdminSystemMetricNames } from '@app/api/functions';
+import { AdminSystemService } from '@app/api/generated/admin-system/admin-system.service';
 import type {
   AdminSystemHealthResponse,
   AdminSystemMetricNamesResponse,
-  AdminSystemMetricResponse,
-} from '@app/api/models';
+  AdminSystemMetricDetailResponse,
+} from '@app/api/generated/models';
+import { firstValueFrom } from 'rxjs';
 import { DashboardRelativeTimeService } from './dashboard-relative-time.service';
 
 type AdminMetricMeasurement = {
@@ -41,7 +41,7 @@ export class DashboardAdminMetricsService {
     'tomcat.sessions.active.current',
   ] as const;
 
-  private readonly api = inject(Api);
+  private readonly adminSystemService = inject(AdminSystemService);
   private readonly relativeTime = inject(DashboardRelativeTimeService);
 
   private readonly _error = signal<string | null>(null);
@@ -64,8 +64,8 @@ export class DashboardAdminMetricsService {
 
     try {
       const [healthResponse, metricsIndexResponse] = await Promise.all([
-        this.api.invoke(getAdminSystemHealth),
-        this.api.invoke(listAdminSystemMetricNames),
+        firstValueFrom(this.adminSystemService.getAdminSystemHealth()),
+        firstValueFrom(this.adminSystemService.listAdminSystemMetricNames()),
       ]);
 
       const metricNames = this.readMetricNames(metricsIndexResponse);
@@ -76,7 +76,9 @@ export class DashboardAdminMetricsService {
       const metrics = await Promise.all(
         sampledMetricNames.map(async (metricName) => {
           try {
-            const response = await this.api.invoke(getAdminSystemMetric, { metricName });
+            const response = await firstValueFrom(
+              this.adminSystemService.getAdminSystemMetric(metricName),
+            );
 
             return this.mapMetricResponse(metricName, response);
           } catch {
@@ -85,7 +87,9 @@ export class DashboardAdminMetricsService {
         }),
       );
 
-      this._sampledMetrics.set(metrics.filter((metric): metric is AdminMetricView => metric !== null));
+      this._sampledMetrics.set(
+        metrics.filter((metric): metric is AdminMetricView => metric !== null),
+      );
     } catch {
       this._health.set(null);
       this._metricNames.set([]);
@@ -112,7 +116,10 @@ export class DashboardAdminMetricsService {
     };
   }
 
-  private mapMetricResponse(metricName: string, response: AdminSystemMetricResponse): AdminMetricView {
+  private mapMetricResponse(
+    metricName: string,
+    response: AdminSystemMetricDetailResponse,
+  ): AdminMetricView {
     const description = this.formatMetricDescription(
       metricName,
       response.description?.trim() || 'No description available from the admin system API.',
@@ -136,7 +143,7 @@ export class DashboardAdminMetricsService {
   private mapMeasurement(
     metricName: string,
     baseUnit: string | undefined,
-    measurement: NonNullable<AdminSystemMetricResponse['measurements']>[number],
+    measurement: NonNullable<AdminSystemMetricDetailResponse['measurements']>[number],
   ): AdminMetricMeasurement | null {
     const statistic = measurement.statistic;
     const value = measurement.value;
@@ -150,7 +157,10 @@ export class DashboardAdminMetricsService {
     };
   }
 
-  private mapTag(metricName: string, tag: NonNullable<AdminSystemMetricResponse['availableTags']>[number]): string | null {
+  private mapTag(
+    metricName: string,
+    tag: NonNullable<AdminSystemMetricDetailResponse['availableTags']>[number],
+  ): string | null {
     const name = tag.tag;
     const values = tag.values;
     if (typeof name !== 'string' || !Array.isArray(values) || values.length === 0) {
@@ -244,7 +254,12 @@ export class DashboardAdminMetricsService {
     return selected;
   }
 
-  private formatMetricValue(metricName: string, statistic: string, value: number, baseUnit?: string): string {
+  private formatMetricValue(
+    metricName: string,
+    statistic: string,
+    value: number,
+    baseUnit?: string,
+  ): string {
     if (metricName === 'process.uptime') {
       return this.relativeTime.formatDurationFromSeconds(value);
     }
@@ -261,7 +276,11 @@ export class DashboardAdminMetricsService {
       return `${this.formatNumber(value)} s`;
     }
 
-    if ((metricName.includes('usage') || metricName.includes('ratio')) && value >= 0 && value <= 1) {
+    if (
+      (metricName.includes('usage') || metricName.includes('ratio')) &&
+      value >= 0 &&
+      value <= 1
+    ) {
       return `${this.formatNumber(value * 100)}%`;
     }
 
@@ -272,7 +291,11 @@ export class DashboardAdminMetricsService {
     return this.formatNumber(value);
   }
 
-  private formatHttpRequestMeasurementValue(statistic: string, value: number, baseUnit?: string): string {
+  private formatHttpRequestMeasurementValue(
+    statistic: string,
+    value: number,
+    baseUnit?: string,
+  ): string {
     if (statistic.toUpperCase() === 'COUNT') {
       return this.formatNumber(value);
     }

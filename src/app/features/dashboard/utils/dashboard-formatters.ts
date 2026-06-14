@@ -1,4 +1,4 @@
-import type { Roles, TicketResponse, UserResponse } from '@app/api/models';
+import type { Roles, TicketResponse, UserResponse } from '@app/api/generated/models';
 import type {
   DashboardCurrentUser,
   DashboardTicketRow,

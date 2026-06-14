@@ -1,7 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
-import type { Roles } from '@app/api/models';
+import type { Roles } from '@app/api/generated/models';
 import { AuthService } from '@app/core/auth/auth-service';
-import { isKnownRole } from '../utils/role-utils';
+import { extractRoles } from '../utils/role-utils';
 
 export type DashboardUserClaims = {
   userId?: number;
@@ -24,7 +24,7 @@ export class DashboardIdentityService {
       claims: {
         userId: this.readUserId(payload),
       },
-      roles: this.readRoles(payload),
+      roles: extractRoles(payload),
     };
   });
 
@@ -34,10 +34,5 @@ export class DashboardIdentityService {
   private readUserId(payload: Record<string, unknown>): number | undefined {
     const sub = payload['sub'];
     return typeof sub === 'string' && /^\d+$/.test(sub) ? Number(sub) : undefined;
-  }
-
-  private readRoles(payload: Record<string, unknown>): Roles[] {
-    const role = payload['role'];
-    return isKnownRole(role) ? [role] : [];
   }
 }

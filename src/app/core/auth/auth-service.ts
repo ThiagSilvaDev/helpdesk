@@ -1,16 +1,15 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import { Api } from '@app/api/api';
-import { login } from '../../api/functions';
-import type { AuthResponse, LoginRequest } from '../../api/models';
-import { StrictHttpResponse } from '@app/api/strict-http-response';
 import { Router } from '@angular/router';
 import { appPaths } from '@app/app.paths';
+import { AuthenticationService } from '@app/api/generated/authentication/authentication.service';
+import type { AuthLoginRequest, AuthResponse } from '@app/api/generated/models';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private readonly api = inject(Api);
+  private readonly authenticationService = inject(AuthenticationService);
   private readonly router = inject(Router);
   private readonly tokenStorageKey = 'auth.token';
   private readonly _token = signal<string | null>(this.readStoredToken());
@@ -21,7 +20,9 @@ export class AuthService {
     const token = this.token();
     return token ? this.decodeJwtPayload(token) : null;
   });
-  readonly tokenExpiresAt = computed<number | null>(() => this.readTokenExpiration(this.tokenPayload()));
+  readonly tokenExpiresAt = computed<number | null>(() =>
+    this.readTokenExpiration(this.tokenPayload()),
+  );
   readonly isAuthenticated = computed(
     () => this.token() !== null && !this.isTokenExpired(this.tokenExpiresAt()),
   );
@@ -50,15 +51,14 @@ export class AuthService {
     });
   }
 
-  async login(payload: LoginRequest): Promise<AuthResponse> {
+  async login(payload: AuthLoginRequest): Promise<AuthResponse> {
     try {
-      const response: StrictHttpResponse<AuthResponse> = await this.api.invoke$Response(login, {
-        body: payload,
-      });
-      const auth = response.body ?? {};
+      const auth = await firstValueFrom(
+        this.authenticationService.authenticateUserAndIssueToken(payload),
+      );
 
-      if (auth.token?.trim()) {
-        this.persistToken(auth.token);
+      if (auth.accessToken?.trim()) {
+        this.persistToken(auth.accessToken);
       } else {
         this.clearToken();
       }

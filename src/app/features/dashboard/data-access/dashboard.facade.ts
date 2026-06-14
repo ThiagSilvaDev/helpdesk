@@ -1,6 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { appPaths } from '@app/app.paths';
-import type { UserResponse } from '@app/api/models';
+import type { UserResponse } from '@app/api/generated/models';
 import {
   DashboardMetricCard,
   DashboardNavItem,

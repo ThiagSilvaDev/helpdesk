@@ -43,5 +43,5 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# ng openapi-gen build output
-/src/app/api
+# Generated API clients
+/src/app/api/

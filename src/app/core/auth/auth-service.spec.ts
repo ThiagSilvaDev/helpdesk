@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { Api } from '../../api/api';
+import { AuthenticationService } from '@app/api/generated/authentication/authentication.service';
+import type { AuthResponse } from '@app/api/generated/models';
 import { AuthService } from './auth-service';
 import { appPaths, appRoutePaths } from '../../app.paths';
+import { of } from 'rxjs';
 import { vi } from 'vitest';
 
 @Component({
@@ -14,7 +16,7 @@ class TestPageComponent {}
 describe('AuthService', () => {
   let service: AuthService;
   let invokeCount: number;
-  let responseBody: unknown;
+  let responseBody: AuthResponse;
 
   const createJwt = (payload: object): string => {
     const encodedPayload = btoa(JSON.stringify(payload))
@@ -34,13 +36,13 @@ describe('AuthService', () => {
         ]),
         AuthService,
         {
-          provide: Api,
+          provide: AuthenticationService,
           useValue: {
-            invoke$Response: async () => {
+            authenticateUserAndIssueToken: (() => {
               invokeCount += 1;
-              return { body: responseBody } as never;
-            },
-          } satisfies Pick<Api, 'invoke$Response'>,
+              return of(responseBody);
+            }) as unknown as AuthenticationService['authenticateUserAndIssueToken'],
+          } satisfies Pick<AuthenticationService, 'authenticateUserAndIssueToken'>,
         },
       ],
     });
@@ -51,7 +53,7 @@ describe('AuthService', () => {
     localStorage.clear();
     vi.useRealTimers();
     invokeCount = 0;
-    responseBody = { token: 'jwt-token' };
+    responseBody = { accessToken: 'jwt-token' };
 
     configureTestingModule();
 
@@ -156,7 +158,7 @@ describe('AuthService', () => {
   });
 
   it('should clear the token when the backend response has no usable token', async () => {
-    responseBody = { message: 'logged in' };
+    responseBody = {};
 
     await service.login({
       email: 'agent@example.com',

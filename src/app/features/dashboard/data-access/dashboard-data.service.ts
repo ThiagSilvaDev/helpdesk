@@ -1,19 +1,27 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { Api } from '@app/api/api';
-import { findAll, findAll1, getUserTickets } from '@app/api/functions';
-import type { Pageable, TicketResponse, UserResponse } from '@app/api/models';
+import { StaffTicketsService } from '@app/api/generated/staff-tickets/staff-tickets.service';
+import { UserTicketsService } from '@app/api/generated/user-tickets/user-tickets.service';
+import { UsersService } from '@app/api/generated/users/users.service';
+import type {
+  ListAuthenticatedUserTicketsParams,
+  TicketResponse,
+  UserResponse,
+} from '@app/api/generated/models';
+import { firstValueFrom } from 'rxjs';
 import { ADMIN_ROLE, TECHNICIAN_ROLE } from '../utils/role-utils';
 import { DashboardIdentityService } from './dashboard-identity.service';
 
 @Injectable()
 export class DashboardDataService {
-  private static readonly DEFAULT_PAGEABLE: Pageable = {
+  private static readonly DEFAULT_PAGEABLE: ListAuthenticatedUserTicketsParams = {
     page: 0,
     size: 100,
     sort: ['desc'],
   };
 
-  private readonly api = inject(Api);
+  private readonly staffTicketsService = inject(StaffTicketsService);
+  private readonly userTicketsService = inject(UserTicketsService);
+  private readonly usersService = inject(UsersService);
   private readonly identity = inject(DashboardIdentityService);
   private readonly _tickets = signal<TicketResponse[]>([]);
   private readonly _users = signal<UserResponse[]>([]);
@@ -34,13 +42,13 @@ export class DashboardDataService {
 
   private async loadUsers(): Promise<void> {
     try {
-      const response = await this.api.invoke(findAll, {
-        pageable: {
+      const response = await firstValueFrom(
+        this.usersService.listUsers({
           page: 0,
           size: 100,
           sort: ['name,asc'],
-        },
-      });
+        }),
+      );
 
       const content = Array.isArray(response.content) ? response.content : [];
       this._users.set(content.filter(this.isUserResponse));
@@ -53,14 +61,18 @@ export class DashboardDataService {
     try {
       const isStaff = this.isStaffRole();
       const response = isStaff
-        ? await this.api.invoke(findAll1, {
-            page: DashboardDataService.DEFAULT_PAGEABLE.page,
-            size: DashboardDataService.DEFAULT_PAGEABLE.size,
-            sort: DashboardDataService.DEFAULT_PAGEABLE.sort,
-          })
-        : await this.api.invoke(getUserTickets, {
-            pageable: DashboardDataService.DEFAULT_PAGEABLE,
-          });
+        ? await firstValueFrom(
+            this.staffTicketsService.listTicketsForStaff({
+              page: DashboardDataService.DEFAULT_PAGEABLE.page,
+              size: DashboardDataService.DEFAULT_PAGEABLE.size,
+              sort: DashboardDataService.DEFAULT_PAGEABLE.sort,
+            }),
+          )
+        : await firstValueFrom(
+            this.userTicketsService.listAuthenticatedUserTickets(
+              DashboardDataService.DEFAULT_PAGEABLE,
+            ),
+          );
 
       const content = Array.isArray(response.content) ? response.content : [];
       const tickets = content.filter(this.isTicketResponse);
