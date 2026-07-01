@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
+@SuppressWarnings("java:S5131")
 public class UserController implements UserApi {
 
     private final UserService userService;

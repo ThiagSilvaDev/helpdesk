@@ -10,6 +10,8 @@ import com.thiagsilvadev.helpdesk.exception.ResourceNotFoundException;
 import com.thiagsilvadev.helpdesk.exception.ResourceType;
 import com.thiagsilvadev.helpdesk.mapper.UserMapper;
 import com.thiagsilvadev.helpdesk.repository.UserRepository;
+import org.jsoup.Jsoup;
+import org.jsoup.safety.Safelist;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,12 +36,16 @@ public class UserService {
     @PreAuthorize("@userAuthorization.canCreate(authentication)")
     @Transactional
     public UserResponse create(CreateUserRequest request) {
-        if (userRepository.existsByEmail(request.email())) {
-            throw new EmailAlreadyExistsException(request.email());
+        String safeName = Jsoup.clean(request.name(), Safelist.none());
+        String safeEmail = Jsoup.clean(request.email(), Safelist.none());
+        CreateUserRequest safeRequest = new CreateUserRequest(safeName, safeEmail, request.password(), request.role());
+
+        if (userRepository.existsByEmail(safeRequest.email())) {
+            throw new EmailAlreadyExistsException(safeRequest.email());
         }
 
-        String encodedPassword = passwordEncoder.encode(request.password());
-        User user = userMapper.toEntity(request, encodedPassword);
+        String encodedPassword = passwordEncoder.encode(safeRequest.password());
+        User user = userMapper.toEntity(safeRequest, encodedPassword);
 
         return userMapper.toResponse(userRepository.save(user));
     }
@@ -61,8 +67,10 @@ public class UserService {
     @PreAuthorize("@userAuthorization.canUpdate(#id, authentication)")
     @Transactional
     public UserResponse update(Long id, UpdateUserNameRequest request) {
+        String safeName = Jsoup.clean(request.name(), Safelist.none());
+        UpdateUserNameRequest safeRequest = new UpdateUserNameRequest(safeName);
         User existingUser = getUserById(id);
-        userMapper.applyUpdate(request, existingUser);
+        userMapper.applyUpdate(safeRequest, existingUser);
         return userMapper.toResponse(userRepository.save(existingUser));
     }
 

@@ -31,6 +31,7 @@
         <palantir-java-format.version>2.50.0</palantir-java-format.version>
         <spotless.version>2.46.1</spotless.version>
         <testcontainers.version>1.21.4</testcontainers.version>
+        <jsoup.version>1.18.1</jsoup.version>
     </properties>
     <dependencies>
         <dependency>
@@ -78,6 +79,11 @@
             <groupId>com.bucket4j</groupId>
             <artifactId>bucket4j-core</artifactId>
             <version>8.10.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>${jsoup.version}</version>
         </dependency>
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
