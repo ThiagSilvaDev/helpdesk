@@ -4,7 +4,6 @@ import com.thiagsilvadev.helpdesk.entity.notification.Notification;
 import com.thiagsilvadev.helpdesk.entity.notification.NotificationType;
 import com.thiagsilvadev.helpdesk.entity.ticket.Ticket;
 import com.thiagsilvadev.helpdesk.entity.ticket.TicketComment;
-import com.thiagsilvadev.helpdesk.entity.ticket.TicketPriority;
 import com.thiagsilvadev.helpdesk.entity.user.Roles;
 import com.thiagsilvadev.helpdesk.entity.user.User;
 import com.thiagsilvadev.helpdesk.repository.NotificationRepository;
@@ -34,24 +33,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class DevAdminSeederConfig {
 
     private static final Logger log = LoggerFactory.getLogger(DevAdminSeederConfig.class);
-
-    private record SeedUserSpec(String name, String email, String password, Roles role, boolean active) {}
-
-    private record SeedTicketSpec(
-            String title,
-            String description,
-            String clientEmail,
-            TicketPriority priority,
-            String technicianEmail,
-            TicketFinalState finalState) {}
-
-    private record SeedCommentSpec(String ticketTitle, String authorEmail, String content) {}
-
-    private enum TicketFinalState {
-        KEEP_OPEN,
-        CLOSE,
-        CANCEL
-    }
 
     @Bean
     CommandLineRunner devAdminSeeder(
@@ -84,7 +65,7 @@ public class DevAdminSeederConfig {
                     technicianEmail,
                     technicianPassword);
 
-            Map<String, Ticket> ticketsByTitle = seedTickets(ticketRepository, usersByEmail, technicianEmail, clock);
+            Map<String, Ticket> ticketsByTitle = seedTickets(ticketRepository, usersByEmail, clock);
             seedCommentsAndNotifications(ticketCommentRepository, notificationRepository, ticketsByTitle, usersByEmail);
         };
     }
@@ -101,21 +82,17 @@ public class DevAdminSeederConfig {
             String technicianName,
             String technicianEmail,
             String technicianPassword) {
-        List<SeedUserSpec> usersToSeed = List.of(
-                new SeedUserSpec(adminName, adminEmail, adminPassword, Roles.ROLE_ADMIN, true),
-                new SeedUserSpec(userName, userEmail, userPassword, Roles.ROLE_USER, true),
-                new SeedUserSpec(technicianName, technicianEmail, technicianPassword, Roles.ROLE_TECHNICIAN, true),
-                new SeedUserSpec(
-                        "Alicia Customer", "alicia.customer@helpdesk.local", "User@123456", Roles.ROLE_USER, true),
-                new SeedUserSpec("Bruno Finance", "bruno.finance@helpdesk.local", "User@123456", Roles.ROLE_USER, true),
-                new SeedUserSpec("Carol VIP", "carol.vip@helpdesk.local", "User@123456", Roles.ROLE_USER, true),
-                new SeedUserSpec(
-                        "Diego Field Tech", "diego.tech@helpdesk.local", "Tech@123456", Roles.ROLE_TECHNICIAN, true),
-                new SeedUserSpec(
-                        "Erika Former Client", "erika.former@helpdesk.local", "User@123456", Roles.ROLE_USER, false));
+        var configUsers = List.of(
+                new SeedSpecs.UserSpec(adminName, adminEmail, adminPassword, Roles.ROLE_ADMIN, true),
+                new SeedSpecs.UserSpec(userName, userEmail, userPassword, Roles.ROLE_USER, true),
+                new SeedSpecs.UserSpec(
+                        technicianName, technicianEmail, technicianPassword, Roles.ROLE_TECHNICIAN, true));
+
+        List<SeedSpecs.UserSpec> usersToSeed = new java.util.ArrayList<>(configUsers);
+        usersToSeed.addAll(DevSeedData.extraUsers());
 
         Map<String, User> usersByEmail = new HashMap<>();
-        for (SeedUserSpec spec : usersToSeed) {
+        for (SeedSpecs.UserSpec spec : usersToSeed) {
             User user = userRepository.findByEmail(spec.email()).orElseGet(() -> {
                 log.info("Seeding development user {}", spec.email());
                 User newUser =
@@ -132,68 +109,14 @@ public class DevAdminSeederConfig {
     }
 
     private Map<String, Ticket> seedTickets(
-            TicketRepository ticketRepository,
-            Map<String, User> usersByEmail,
-            String defaultTechnicianEmail,
-            Clock clock) {
+            TicketRepository ticketRepository, Map<String, User> usersByEmail, Clock clock) {
         List<Ticket> existingTickets = ticketRepository.findAll();
         Set<String> existingTitles =
                 existingTickets.stream().map(Ticket::getTitle).collect(Collectors.toSet());
         Map<String, Ticket> ticketsByTitle = existingTickets.stream()
                 .collect(Collectors.toMap(Ticket::getTitle, ticket -> ticket, (first, ignored) -> first));
 
-        List<SeedTicketSpec> ticketsToSeed = List.of(
-                new SeedTicketSpec(
-                        "Cannot access customer portal",
-                        "Login succeeds but the dashboard keeps redirecting back to the sign-in page.",
-                        "carol.vip@helpdesk.local",
-                        TicketPriority.URGENT,
-                        null,
-                        TicketFinalState.KEEP_OPEN),
-                new SeedTicketSpec(
-                        "Printer offline in finance office",
-                        "The network printer is visible but every print job stays queued indefinitely.",
-                        "bruno.finance@helpdesk.local",
-                        TicketPriority.MEDIUM,
-                        defaultTechnicianEmail,
-                        TicketFinalState.KEEP_OPEN),
-                new SeedTicketSpec(
-                        "VPN disconnects every afternoon",
-                        "Remote access drops after a few minutes around 3 PM and reconnecting only works temporarily.",
-                        "alicia.customer@helpdesk.local",
-                        TicketPriority.HIGH,
-                        "diego.tech@helpdesk.local",
-                        TicketFinalState.KEEP_OPEN),
-                new SeedTicketSpec(
-                        "Email signatures missing company branding",
-                        "New outbound emails are being sent without the standardized footer and legal disclaimer.",
-                        userEmail(usersByEmail),
-                        TicketPriority.LOW,
-                        defaultTechnicianEmail,
-                        TicketFinalState.CLOSE),
-                new SeedTicketSpec(
-                        "Workstation replacement request",
-                        "Laptop battery health is below 40 percent and the machine overheats during video calls.",
-                        "carol.vip@helpdesk.local",
-                        TicketPriority.HIGH,
-                        "diego.tech@helpdesk.local",
-                        TicketFinalState.CLOSE),
-                new SeedTicketSpec(
-                        "Duplicate billing notifications",
-                        "The requester reported duplicate notices, but finance confirmed the issue was caused by user filters.",
-                        "bruno.finance@helpdesk.local",
-                        TicketPriority.TRIAGE,
-                        null,
-                        TicketFinalState.CANCEL),
-                new SeedTicketSpec(
-                        "Wi-Fi dead spot in meeting room",
-                        "Signal drops near the back wall during presentations and screen sharing becomes unstable.",
-                        "alicia.customer@helpdesk.local",
-                        TicketPriority.MEDIUM,
-                        defaultTechnicianEmail,
-                        TicketFinalState.CANCEL));
-
-        for (SeedTicketSpec spec : ticketsToSeed) {
+        for (SeedSpecs.TicketSpec spec : DevSeedData.tickets()) {
             if (existingTitles.contains(spec.title())) {
                 continue;
             }
@@ -205,9 +128,9 @@ public class DevAdminSeederConfig {
                 ticket.assignTechnician(usersByEmail.get(spec.technicianEmail()));
             }
 
-            if (spec.finalState() == TicketFinalState.CLOSE) {
+            if (spec.finalState() == SeedSpecs.TicketFinalState.CLOSE) {
                 ticket.closeTicket(clock.instant());
-            } else if (spec.finalState() == TicketFinalState.CANCEL) {
+            } else if (spec.finalState() == SeedSpecs.TicketFinalState.CANCEL) {
                 ticket.cancelTicket();
             }
 
@@ -224,10 +147,7 @@ public class DevAdminSeederConfig {
             NotificationRepository notificationRepository,
             Map<String, Ticket> ticketsByTitle,
             Map<String, User> usersByEmail) {
-        SeedCommentSpec commentSpec = new SeedCommentSpec(
-                "Printer offline in finance office",
-                "bruno.finance@helpdesk.local",
-                "I restarted the printer and the queue is still blocked. Finance needs this cleared before invoices go out.");
+        SeedSpecs.CommentSpec commentSpec = DevSeedData.comment();
 
         Ticket ticket = ticketsByTitle.get(commentSpec.ticketTitle());
         User author = usersByEmail.get(commentSpec.authorEmail());
@@ -260,13 +180,5 @@ public class DevAdminSeederConfig {
                 author.getId(),
                 sourceEventId));
         log.info("Seeding development notification for ticket {}", commentSpec.ticketTitle());
-    }
-
-    private String userEmail(Map<String, User> usersByEmail) {
-        return usersByEmail.values().stream()
-                .filter(user -> user.getRole() == Roles.ROLE_USER)
-                .map(User::getEmail)
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Could not find seeded user for role " + Roles.ROLE_USER));
     }
 }
