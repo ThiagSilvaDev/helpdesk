@@ -34,6 +34,33 @@ public class DevAdminSeederConfig {
 
     private static final Logger log = LoggerFactory.getLogger(DevAdminSeederConfig.class);
 
+    @Value("${app.dev-admin.name}")
+    private String adminName;
+
+    @Value("${app.dev-admin.email}")
+    private String adminEmail;
+
+    @Value("${app.dev-admin.password}")
+    private String adminPassword;
+
+    @Value("${app.dev-user.name}")
+    private String userName;
+
+    @Value("${app.dev-user.email}")
+    private String userEmail;
+
+    @Value("${app.dev-user.password}")
+    private String userPassword;
+
+    @Value("${app.dev-tech.name}")
+    private String technicianName;
+
+    @Value("${app.dev-tech.email}")
+    private String technicianEmail;
+
+    @Value("${app.dev-tech.password}")
+    private String technicianPassword;
+
     @Bean
     CommandLineRunner devAdminSeeder(
             UserRepository userRepository,
@@ -41,55 +68,36 @@ public class DevAdminSeederConfig {
             TicketCommentRepository ticketCommentRepository,
             NotificationRepository notificationRepository,
             PasswordEncoder passwordEncoder,
-            @Value("${app.dev-admin.name}") String adminName,
-            @Value("${app.dev-admin.email}") String adminEmail,
-            @Value("${app.dev-admin.password}") String adminPassword,
-            @Value("${app.dev-user.name}") String userName,
-            @Value("${app.dev-user.email}") String userEmail,
-            @Value("${app.dev-user.password}") String userPassword,
-            @Value("${app.dev-tech.name}") String technicianName,
-            @Value("${app.dev-tech.email}") String technicianEmail,
-            @Value("${app.dev-tech.password}") String technicianPassword,
             Clock clock) {
         return args -> {
-            Map<String, User> usersByEmail = seedUsers(
-                    userRepository,
-                    passwordEncoder,
-                    adminName,
-                    adminEmail,
-                    adminPassword,
-                    userName,
-                    userEmail,
-                    userPassword,
-                    technicianName,
-                    technicianEmail,
-                    technicianPassword);
+            Map<String, User> usersByEmail = seedUsers(userRepository, passwordEncoder);
 
             Map<String, Ticket> ticketsByTitle = seedTickets(ticketRepository, usersByEmail, clock);
             seedCommentsAndNotifications(ticketCommentRepository, notificationRepository, ticketsByTitle, usersByEmail);
         };
     }
 
-    private Map<String, User> seedUsers(
-            UserRepository userRepository,
-            PasswordEncoder passwordEncoder,
-            String adminName,
-            String adminEmail,
-            String adminPassword,
-            String userName,
-            String userEmail,
-            String userPassword,
-            String technicianName,
-            String technicianEmail,
-            String technicianPassword) {
-        var configUsers = List.of(
-                new SeedSpecs.UserSpec(adminName, adminEmail, adminPassword, Roles.ROLE_ADMIN, true),
-                new SeedSpecs.UserSpec(userName, userEmail, userPassword, Roles.ROLE_USER, true),
-                new SeedSpecs.UserSpec(
-                        technicianName, technicianEmail, technicianPassword, Roles.ROLE_TECHNICIAN, true));
+    private SeedSpecs.UserSpec adminUserSpec() {
+        return new SeedSpecs.UserSpec(adminName, adminEmail, adminPassword, Roles.ROLE_ADMIN, true);
+    }
 
-        List<SeedSpecs.UserSpec> usersToSeed = new java.util.ArrayList<>(configUsers);
-        usersToSeed.addAll(DevSeedData.extraUsers());
+    private SeedSpecs.UserSpec regularUserSpec() {
+        return new SeedSpecs.UserSpec(userName, userEmail, userPassword, Roles.ROLE_USER, true);
+    }
+
+    private SeedSpecs.UserSpec techUserSpec() {
+        return new SeedSpecs.UserSpec(technicianName, technicianEmail, technicianPassword, Roles.ROLE_TECHNICIAN, true);
+    }
+
+    private List<SeedSpecs.UserSpec> allUserSpecs() {
+        List<SeedSpecs.UserSpec> specs =
+                new java.util.ArrayList<>(List.of(adminUserSpec(), regularUserSpec(), techUserSpec()));
+        specs.addAll(DevSeedData.extraUsers());
+        return specs;
+    }
+
+    private Map<String, User> seedUsers(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        List<SeedSpecs.UserSpec> usersToSeed = allUserSpecs();
 
         Map<String, User> usersByEmail = new HashMap<>();
         for (SeedSpecs.UserSpec spec : usersToSeed) {
