@@ -11,10 +11,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.util.regex.Pattern;
 
 @Entity
 @Table(name = "users")
 public class User extends AuditableEntity {
+
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -41,7 +44,7 @@ public class User extends AuditableEntity {
 
     private User(String name, String email, String password, Roles role) {
         this.name = DomainAssert.requireText(name, "Name");
-        this.email = DomainAssert.requireText(email, "Email");
+        this.email = processEmail(email);
         this.password = DomainAssert.requireText(password, "Password");
         this.role = DomainAssert.requireNonNull(role, "Role");
     }
@@ -68,6 +71,15 @@ public class User extends AuditableEntity {
 
     public void deactivate() {
         this.active = false;
+    }
+
+    private static String processEmail(String rawValue) {
+        String normalizedValue = rawValue == null ? null : rawValue.trim().toLowerCase();
+
+        DomainAssert.notBlank(normalizedValue, "Email is required");
+        DomainAssert.maxLength(normalizedValue, 255, "Email must contain at most 255 characters");
+        DomainAssert.matchesPattern(normalizedValue, EMAIL_PATTERN, "Invalid email format");
+        return normalizedValue;
     }
 
     public Long getId() {
