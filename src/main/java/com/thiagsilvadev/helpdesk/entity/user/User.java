@@ -2,6 +2,7 @@ package com.thiagsilvadev.helpdesk.entity.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.thiagsilvadev.helpdesk.entity.AuditableEntity;
+import com.thiagsilvadev.helpdesk.entity.DomainAssert;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -10,7 +11,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import java.util.Objects;
 
 @Entity
 @Table(name = "users")
@@ -40,10 +40,10 @@ public class User extends AuditableEntity {
     protected User() {}
 
     private User(String name, String email, String password, Roles role) {
-        this.name = requireText(name, "Name");
-        this.email = requireText(email, "Email");
-        this.password = requireText(password, "Password");
-        this.role = Objects.requireNonNull(role, "Role");
+        this.name = DomainAssert.requireText(name, "Name");
+        this.email = DomainAssert.requireText(email, "Email");
+        this.password = DomainAssert.requireText(password, "Password");
+        this.role = DomainAssert.requireNonNull(role, "Role");
     }
 
     public static User create(String name, String email, String password, Roles role) {
@@ -51,15 +51,15 @@ public class User extends AuditableEntity {
     }
 
     public void rename(String name) {
-        this.name = requireText(name, "Name");
+        this.name = DomainAssert.requireText(name, "Name");
     }
 
     public void changeRole(Roles role) {
-        this.role = Objects.requireNonNull(role, "Role must not be null");
+        this.role = DomainAssert.requireNonNull(role, "Role");
     }
 
     public void changePassword(String password) {
-        this.password = requireText(password, "Password");
+        this.password = DomainAssert.requireText(password, "Password");
     }
 
     public void activate() {
@@ -68,14 +68,6 @@ public class User extends AuditableEntity {
 
     public void deactivate() {
         this.active = false;
-    }
-
-    private String requireText(String value, String fieldName) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(fieldName + " must not be null or blank");
-        }
-
-        return value;
     }
 
     public Long getId() {

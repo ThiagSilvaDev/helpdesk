@@ -1,6 +1,7 @@
 package com.thiagsilvadev.helpdesk.entity.ticket;
 
 import com.thiagsilvadev.helpdesk.entity.AuditableEntity;
+import com.thiagsilvadev.helpdesk.entity.DomainAssert;
 import com.thiagsilvadev.helpdesk.entity.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,7 +12,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import java.util.Objects;
 
 @Entity
 @Table(name = "ticket_comments")
@@ -35,9 +35,9 @@ public class TicketComment extends AuditableEntity {
     protected TicketComment() {}
 
     private TicketComment(Ticket ticket, User author, String content) {
-        this.ticket = Objects.requireNonNull(ticket, "ticket must not be null");
-        this.author = Objects.requireNonNull(author, "author must not be null");
-        this.content = requireContent(content);
+        this.ticket = DomainAssert.requireNonNull(ticket, "ticket");
+        this.author = DomainAssert.requireNonNull(author, "author");
+        this.content = DomainAssert.requireTrimmedText(content, "content");
     }
 
     public static TicketComment create(Ticket ticket, User author, String content) {
@@ -45,7 +45,7 @@ public class TicketComment extends AuditableEntity {
     }
 
     public void updateContent(String content) {
-        this.content = requireContent(content);
+        this.content = DomainAssert.requireTrimmedText(content, "content");
     }
 
     public Long getId() {
@@ -62,13 +62,5 @@ public class TicketComment extends AuditableEntity {
 
     public String getContent() {
         return content;
-    }
-
-    private String requireContent(String content) {
-        if (content == null || content.isBlank()) {
-            throw new IllegalArgumentException("Comment content must not be null or blank");
-        }
-
-        return content.strip();
     }
 }

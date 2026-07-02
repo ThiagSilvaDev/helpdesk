@@ -1,6 +1,7 @@
 package com.thiagsilvadev.helpdesk.entity.ticket;
 
 import com.thiagsilvadev.helpdesk.entity.AuditableEntity;
+import com.thiagsilvadev.helpdesk.entity.DomainAssert;
 import com.thiagsilvadev.helpdesk.entity.user.Roles;
 import com.thiagsilvadev.helpdesk.entity.user.User;
 import com.thiagsilvadev.helpdesk.exception.InvalidRoleAssignmentException;
@@ -72,15 +73,8 @@ public class Ticket extends AuditableEntity {
             throw new InvalidTicketStateException("Cannot update a " + this.status + " ticket");
         }
 
-        if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("Title must not be null or blank");
-        }
-        if (description == null || description.isBlank()) {
-            throw new IllegalArgumentException("Description must not be null or blank");
-        }
-
-        this.title = title;
-        this.description = description;
+        this.title = DomainAssert.requireText(title, "Title");
+        this.description = DomainAssert.requireText(description, "Description");
     }
 
     public void changePriority(TicketPriority priority) {

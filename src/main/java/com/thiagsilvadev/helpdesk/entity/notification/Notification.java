@@ -1,6 +1,7 @@
 package com.thiagsilvadev.helpdesk.entity.notification;
 
 import com.thiagsilvadev.helpdesk.entity.AuditableEntity;
+import com.thiagsilvadev.helpdesk.entity.DomainAssert;
 import com.thiagsilvadev.helpdesk.entity.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,7 +15,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -64,14 +64,14 @@ public class Notification extends AuditableEntity {
             Long commentId,
             Long actorUserId,
             UUID sourceEventId) {
-        this.recipient = Objects.requireNonNull(recipient, "recipient must not be null");
-        this.type = Objects.requireNonNull(type, "type must not be null");
-        this.title = requireText(title, "title");
-        this.message = requireText(message, "message");
+        this.recipient = DomainAssert.requireNonNull(recipient, "recipient");
+        this.type = DomainAssert.requireNonNull(type, "type");
+        this.title = DomainAssert.requireTrimmedText(title, "title");
+        this.message = DomainAssert.requireTrimmedText(message, "message");
         this.ticketId = ticketId;
         this.commentId = commentId;
         this.actorUserId = actorUserId;
-        this.sourceEventId = Objects.requireNonNull(sourceEventId, "sourceEventId must not be null");
+        this.sourceEventId = DomainAssert.requireNonNull(sourceEventId, "sourceEventId");
     }
 
     public static Notification create(
@@ -94,13 +94,6 @@ public class Notification extends AuditableEntity {
 
     public boolean isRead() {
         return readAt != null;
-    }
-
-    private String requireText(String value, String fieldName) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(fieldName + " must not be null or blank");
-        }
-        return value.strip();
     }
 
     public Long getId() {
