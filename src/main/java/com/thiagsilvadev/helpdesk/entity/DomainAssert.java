@@ -1,7 +1,5 @@
 package com.thiagsilvadev.helpdesk.entity;
 
-import java.util.Objects;
-
 public final class DomainAssert {
 
     private DomainAssert() {}
@@ -21,6 +19,9 @@ public final class DomainAssert {
     }
 
     public static <T> T requireNonNull(T value, String fieldName) {
-        return Objects.requireNonNull(value, fieldName + " must not be null");
+        if (value == null) {
+            throw new IllegalArgumentException(fieldName + " must not be null");
+        }
+        return value;
     }
 }
