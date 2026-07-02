@@ -37,15 +37,19 @@ public class NotificationOutboxEvent {
 
     private Instant publishedAt;
 
-    public NotificationOutboxEvent() {}
+    protected NotificationOutboxEvent() {}
 
-    public NotificationOutboxEvent(UUID id, String payload, Instant now) {
+    private NotificationOutboxEvent(UUID id, String payload, Instant now) {
         this.id = id;
         this.payload = payload;
         this.status = NotificationOutboxStatus.PENDING;
         this.attempts = 0;
         this.nextAttemptAt = now;
         this.createdAt = now;
+    }
+
+    public static NotificationOutboxEvent create(UUID id, String payload, Instant now) {
+        return new NotificationOutboxEvent(id, payload, now);
     }
 
     public void markPublished(Instant publishedAt) {

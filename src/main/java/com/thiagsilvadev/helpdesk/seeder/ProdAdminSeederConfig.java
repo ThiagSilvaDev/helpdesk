@@ -44,7 +44,7 @@ public class ProdAdminSeederConfig {
         }
 
         log.info("Seeding initial production admin user.");
-        User user = new User(spec.name(), spec.email(), passwordEncoder.encode(spec.password()), spec.role());
+        User user = User.create(spec.name(), spec.email(), passwordEncoder.encode(spec.password()), spec.role());
         userRepository.save(user);
     }
 }

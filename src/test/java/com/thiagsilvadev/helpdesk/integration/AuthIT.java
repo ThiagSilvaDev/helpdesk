@@ -43,7 +43,7 @@ class AuthIT extends PostgresIntegrationTest {
 
     @Test
     void shouldAuthenticateUserAndIssueUsableJwt() throws Exception {
-        userRepository.save(new User(
+        userRepository.save(User.create(
                 "Jane User", "jane@helpdesk.local", passwordEncoder.encode("StrongPass@123"), Roles.ROLE_USER));
 
         String response = mockMvc.perform(
@@ -73,7 +73,7 @@ class AuthIT extends PostgresIntegrationTest {
 
     @Test
     void shouldRejectBadCredentials() throws Exception {
-        userRepository.save(new User(
+        userRepository.save(User.create(
                 "Jane User", "jane@helpdesk.local", passwordEncoder.encode("StrongPass@123"), Roles.ROLE_USER));
 
         mockMvc.perform(

@@ -22,7 +22,7 @@ public class UserMapper {
             return null;
         }
 
-        return new User(request.name(), request.email(), encodedPassword, request.role());
+        return User.create(request.name(), request.email(), encodedPassword, request.role());
     }
 
     public void applyUpdate(UpdateUserNameRequest request, User user) {

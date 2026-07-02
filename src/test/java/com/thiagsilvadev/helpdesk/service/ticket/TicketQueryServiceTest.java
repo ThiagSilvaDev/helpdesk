@@ -130,9 +130,9 @@ class TicketQueryServiceTest {
     }
 
     private Ticket ticket(Long id, TicketPriority priority) {
-        User client = new User("Jane User", "jane@helpdesk.local", "encoded-password", Roles.ROLE_USER);
+        User client = User.create("Jane User", "jane@helpdesk.local", "encoded-password", Roles.ROLE_USER);
         ReflectionTestUtils.setField(client, "id", CLIENT_ID);
-        Ticket ticket = new Ticket("Printer issue", "Office printer is not working", client, priority);
+        Ticket ticket = Ticket.create("Printer issue", "Office printer is not working", client, priority);
         ReflectionTestUtils.setField(ticket, "id", id);
         return ticket;
     }

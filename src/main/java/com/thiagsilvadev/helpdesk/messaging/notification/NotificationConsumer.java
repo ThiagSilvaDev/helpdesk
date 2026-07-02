@@ -38,7 +38,7 @@ public class NotificationConsumer {
         User recipient = userRepository
                 .findById(message.recipientId())
                 .orElseThrow(() -> new ResourceNotFoundException(ResourceType.USER, message.recipientId()));
-        notificationRepository.save(new Notification(
+        notificationRepository.save(Notification.create(
                 recipient,
                 message.type(),
                 message.title(),

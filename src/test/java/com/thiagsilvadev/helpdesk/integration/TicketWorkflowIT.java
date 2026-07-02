@@ -219,7 +219,7 @@ class TicketWorkflowIT extends PostgresIntegrationTest {
     }
 
     private User saveUser(String name, String email, Roles role) {
-        return userRepository.save(new User(name, email, passwordEncoder.encode("StrongPass@123"), role));
+        return userRepository.save(User.create(name, email, passwordEncoder.encode("StrongPass@123"), role));
     }
 
     private String bearer(User user) {

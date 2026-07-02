@@ -126,7 +126,7 @@ class TicketCommentServiceTest {
     }
 
     private TicketComment comment(String content) {
-        return persistComment(new TicketComment(ticket(), user(AUTHOR_ID, Roles.ROLE_USER), content), COMMENT_ID);
+        return persistComment(TicketComment.create(ticket(), user(AUTHOR_ID, Roles.ROLE_USER), content), COMMENT_ID);
     }
 
     private TicketComment persistComment(TicketComment comment, Long id) {
@@ -135,14 +135,14 @@ class TicketCommentServiceTest {
     }
 
     private Ticket ticket() {
-        Ticket ticket = new Ticket(
+        Ticket ticket = Ticket.create(
                 "Printer issue", "Office printer is not working", user(10L, Roles.ROLE_USER), TicketPriority.TRIAGE);
         ReflectionTestUtils.setField(ticket, "id", TICKET_ID);
         return ticket;
     }
 
     private User user(Long id, Roles role) {
-        User user = new User(role.name(), role.name().toLowerCase() + "@helpdesk.local", "encoded-password", role);
+        User user = User.create(role.name(), role.name().toLowerCase() + "@helpdesk.local", "encoded-password", role);
         ReflectionTestUtils.setField(user, "id", id);
         return user;
     }

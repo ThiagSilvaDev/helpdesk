@@ -290,7 +290,7 @@ class TicketCommandServiceTest {
     }
 
     private Ticket ticket(String title, String description, TicketPriority priority) {
-        Ticket ticket = new Ticket(title, description, user(CLIENT_ID, Roles.ROLE_USER), priority);
+        Ticket ticket = Ticket.create(title, description, user(CLIENT_ID, Roles.ROLE_USER), priority);
         return persistTicket(ticket, TICKET_ID);
     }
 
@@ -300,7 +300,7 @@ class TicketCommandServiceTest {
     }
 
     private User user(Long id, Roles role) {
-        User user = new User(role.name(), role.name().toLowerCase() + "@helpdesk.local", "encoded-password", role);
+        User user = User.create(role.name(), role.name().toLowerCase() + "@helpdesk.local", "encoded-password", role);
         ReflectionTestUtils.setField(user, "id", id);
         return user;
     }

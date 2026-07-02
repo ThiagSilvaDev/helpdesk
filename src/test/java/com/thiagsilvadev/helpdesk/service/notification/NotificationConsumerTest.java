@@ -47,7 +47,7 @@ class NotificationConsumerTest {
                 100L,
                 null,
                 20L);
-        User recipient = new User("Jane User", "jane@helpdesk.local", "secret", Roles.ROLE_USER);
+        User recipient = User.create("Jane User", "jane@helpdesk.local", "secret", Roles.ROLE_USER);
 
         given(notificationRepository.existsBySourceEventId(sourceEventId)).willReturn(false);
         given(userRepository.findById(10L)).willReturn(Optional.of(recipient));

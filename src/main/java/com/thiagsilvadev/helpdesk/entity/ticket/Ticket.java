@@ -50,9 +50,9 @@ public class Ticket extends AuditableEntity {
 
     private Instant closedAt;
 
-    public Ticket() {}
+    protected Ticket() {}
 
-    public Ticket(String title, String description, User client, TicketPriority priority) {
+    private Ticket(String title, String description, User client, TicketPriority priority) {
         if (client.getRole() != Roles.ROLE_USER) {
             throw new InvalidRoleAssignmentException("Only users with ROLE_USER can open a ticket");
         }
@@ -61,6 +61,10 @@ public class Ticket extends AuditableEntity {
         this.status = TicketStatus.OPEN;
         this.priority = priority != null ? priority : TicketPriority.TRIAGE;
         this.client = client;
+    }
+
+    public static Ticket create(String title, String description, User client, TicketPriority priority) {
+        return new Ticket(title, description, client, priority);
     }
 
     public void update(String title, String description) {

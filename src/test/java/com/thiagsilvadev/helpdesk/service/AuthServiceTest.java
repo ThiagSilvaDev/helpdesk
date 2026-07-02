@@ -156,7 +156,7 @@ class AuthServiceTest {
     }
 
     private User persistedUser(String name, String email, Roles role) {
-        User user = new User(name, email, "encoded-password", role);
+        User user = User.create(name, email, "encoded-password", role);
         ReflectionTestUtils.setField(user, "id", AuthServiceTest.USER_ID);
         return user;
     }

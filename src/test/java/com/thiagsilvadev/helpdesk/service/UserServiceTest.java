@@ -278,7 +278,7 @@ class UserServiceTest {
     }
 
     private User persistedUser(Long id, String name, String email, Roles role) {
-        User user = new User(name, email, ENCODED_PASSWORD, role);
+        User user = User.create(name, email, ENCODED_PASSWORD, role);
         return persist(user, id);
     }
 

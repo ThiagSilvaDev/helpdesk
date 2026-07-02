@@ -37,13 +37,17 @@ public class User extends AuditableEntity {
     @Column(nullable = false)
     private boolean active = true;
 
-    public User() {}
+    protected User() {}
 
-    public User(String name, String email, String password, Roles role) {
+    private User(String name, String email, String password, Roles role) {
         this.name = requireText(name, "Name");
         this.email = requireText(email, "Email");
         this.password = requireText(password, "Password");
         this.role = Objects.requireNonNull(role, "Role");
+    }
+
+    public static User create(String name, String email, String password, Roles role) {
+        return new User(name, email, password, role);
     }
 
     public void rename(String name) {

@@ -29,7 +29,7 @@ public class TicketCommentMapper {
             return null;
         }
 
-        return new TicketComment(ticket, author, content);
+        return TicketComment.create(ticket, author, content);
     }
 
     private TicketCommentAuthorInfo toAuthorInfo(User author) {

@@ -104,7 +104,7 @@ public class DevAdminSeederConfig {
             User user = userRepository.findByEmail(spec.email()).orElseGet(() -> {
                 log.info("Seeding development user {}", spec.email());
                 User newUser =
-                        new User(spec.name(), spec.email(), passwordEncoder.encode(spec.password()), spec.role());
+                        User.create(spec.name(), spec.email(), passwordEncoder.encode(spec.password()), spec.role());
                 if (!spec.active()) {
                     newUser.deactivate();
                 }
@@ -130,7 +130,7 @@ public class DevAdminSeederConfig {
             }
 
             User client = usersByEmail.get(spec.clientEmail());
-            Ticket ticket = new Ticket(spec.title(), spec.description(), client, spec.priority());
+            Ticket ticket = Ticket.create(spec.title(), spec.description(), client, spec.priority());
 
             if (spec.technicianEmail() != null) {
                 ticket.assignTechnician(usersByEmail.get(spec.technicianEmail()));
@@ -165,7 +165,7 @@ public class DevAdminSeederConfig {
                 .findFirst()
                 .orElseGet(() -> {
                     log.info("Seeding development comment for ticket {}", commentSpec.ticketTitle());
-                    return ticketCommentRepository.save(new TicketComment(ticket, author, commentSpec.content()));
+                    return ticketCommentRepository.save(TicketComment.create(ticket, author, commentSpec.content()));
                 });
 
         UUID sourceEventId =
@@ -178,7 +178,7 @@ public class DevAdminSeederConfig {
 
         User recipient =
                 ticket.getTechnician() != null ? ticket.getTechnician() : usersByEmail.get("tech@helpdesk.local");
-        notificationRepository.save(new Notification(
+        notificationRepository.save(Notification.create(
                 recipient,
                 NotificationType.TICKET_COMMENT_CREATED,
                 "New ticket comment",

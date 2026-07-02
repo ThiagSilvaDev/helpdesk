@@ -26,7 +26,7 @@ public class NotificationOutboxService {
     @Transactional
     public void enqueue(NotificationMessage message) {
         try {
-            notificationOutboxRepository.save(new NotificationOutboxEvent(
+            notificationOutboxRepository.save(NotificationOutboxEvent.create(
                     message.sourceEventId(), objectMapper.writeValueAsString(message), clock.instant()));
         } catch (JacksonException ex) {
             throw new IllegalStateException("Failed to serialize notification message", ex);

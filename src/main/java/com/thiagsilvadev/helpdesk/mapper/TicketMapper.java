@@ -47,7 +47,7 @@ public class TicketMapper {
     }
 
     private Ticket toEntity(String title, String description, User client, TicketPriority priority) {
-        return new Ticket(title, description, client, priority);
+        return Ticket.create(title, description, client, priority);
     }
 
     private TicketUserInfo toUserInfo(User user) {

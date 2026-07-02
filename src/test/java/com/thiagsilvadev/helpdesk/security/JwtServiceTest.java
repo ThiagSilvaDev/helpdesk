@@ -155,7 +155,7 @@ class JwtServiceTest {
     }
 
     private User user(Long id, Roles role) {
-        User user = new User(
+        User user = User.create(
                 role == Roles.ROLE_TECHNICIAN ? "Tech User" : "Jane User",
                 role == Roles.ROLE_TECHNICIAN ? "tech@helpdesk.local" : "jane@helpdesk.local",
                 "encoded-password",

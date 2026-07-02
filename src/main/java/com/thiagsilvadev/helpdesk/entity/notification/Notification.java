@@ -53,9 +53,9 @@ public class Notification extends AuditableEntity {
 
     private Instant readAt;
 
-    public Notification() {}
+    protected Notification() {}
 
-    public Notification(
+    private Notification(
             User recipient,
             NotificationType type,
             String title,
@@ -72,6 +72,18 @@ public class Notification extends AuditableEntity {
         this.commentId = commentId;
         this.actorUserId = actorUserId;
         this.sourceEventId = Objects.requireNonNull(sourceEventId, "sourceEventId must not be null");
+    }
+
+    public static Notification create(
+            User recipient,
+            NotificationType type,
+            String title,
+            String message,
+            Long ticketId,
+            Long commentId,
+            Long actorUserId,
+            UUID sourceEventId) {
+        return new Notification(recipient, type, title, message, ticketId, commentId, actorUserId, sourceEventId);
     }
 
     public void markAsRead(Instant readAt) {

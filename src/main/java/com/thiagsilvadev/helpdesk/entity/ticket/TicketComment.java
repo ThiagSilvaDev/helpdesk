@@ -32,12 +32,16 @@ public class TicketComment extends AuditableEntity {
     @Column(nullable = false, columnDefinition = "text")
     private String content;
 
-    public TicketComment() {}
+    protected TicketComment() {}
 
-    public TicketComment(Ticket ticket, User author, String content) {
+    private TicketComment(Ticket ticket, User author, String content) {
         this.ticket = Objects.requireNonNull(ticket, "ticket must not be null");
         this.author = Objects.requireNonNull(author, "author must not be null");
         this.content = requireContent(content);
+    }
+
+    public static TicketComment create(Ticket ticket, User author, String content) {
+        return new TicketComment(ticket, author, content);
     }
 
     public void updateContent(String content) {

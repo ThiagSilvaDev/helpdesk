@@ -40,8 +40,8 @@ class NotificationServiceTest {
 
     @Test
     void shouldMarkCurrentUsersNotificationAsRead() {
-        Notification notification = new Notification(
-                new User("Jane User", "jane@helpdesk.local", "secret", Roles.ROLE_USER),
+        Notification notification = Notification.create(
+                User.create("Jane User", "jane@helpdesk.local", "secret", Roles.ROLE_USER),
                 NotificationType.TICKET_STATUS_CHANGED,
                 "Ticket status changed",
                 "Ticket #100 status changed",
