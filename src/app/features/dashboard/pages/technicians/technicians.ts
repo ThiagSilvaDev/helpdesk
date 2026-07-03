@@ -6,6 +6,7 @@ import { HlmSidebarImports } from '@app/shared/ui/helm/sidebar';
 import { DashboardSidebarComponent } from '../../components/dashboard-sidebar/dashboard-sidebar';
 import { DashboardSummaryCardsComponent } from '../../components/dashboard-summary-cards/dashboard-summary-cards';
 import { UsersTableComponent } from '../../components/users-table/users-table';
+import { CreateUserSheetComponent } from '../../components/create-user-sheet/create-user-sheet';
 import { DashboardDataService } from '../../data-access/dashboard-data.service';
 import { DashboardFacade } from '../../data-access/dashboard.facade';
 import { DashboardIdentityService } from '../../data-access/dashboard-identity.service';
@@ -18,6 +19,7 @@ import { DashboardRelativeTimeService } from '../../data-access/dashboard-relati
     DashboardSummaryCardsComponent,
     HlmSidebarImports,
     UsersTableComponent,
+    CreateUserSheetComponent,
   ],
   templateUrl: './technicians.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

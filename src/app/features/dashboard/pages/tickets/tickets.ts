@@ -6,6 +6,7 @@ import { HlmSidebarImports } from '@app/shared/ui/helm/sidebar';
 import { DashboardSidebarComponent } from '../../components/dashboard-sidebar/dashboard-sidebar';
 import { DashboardSummaryCardsComponent } from '../../components/dashboard-summary-cards/dashboard-summary-cards';
 import { TicketsTableComponent } from '../../components/tickets-table/tickets-table';
+import { CreateTicketSheetComponent } from '../../components/create-ticket-sheet/create-ticket-sheet';
 import { DashboardDataService } from '../../data-access/dashboard-data.service';
 import { DashboardFacade } from '../../data-access/dashboard.facade';
 import { DashboardIdentityService } from '../../data-access/dashboard-identity.service';
@@ -18,6 +19,7 @@ import { DashboardRelativeTimeService } from '../../data-access/dashboard-relati
     DashboardSummaryCardsComponent,
     HlmSidebarImports,
     TicketsTableComponent,
+    CreateTicketSheetComponent,
   ],
   templateUrl: './tickets.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,56 @@
+<div class="relative">
+  <button
+    hlmBtn
+    variant="ghost"
+    size="icon"
+    [hlmDropdownMenuTrigger]="notificationMenu"
+    aria-label="Notifications"
+    class="relative"
+  >
+    <ng-icon hlmIcon name="lucideBell" size="sm" />
+    @if (unreadCount() > 0) {
+      <span
+        hlmBadge
+        variant="destructive"
+        class="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none"
+      >
+        {{ unreadCount() > 99 ? '99+' : unreadCount() }}
+      </span>
+    }
+  </button>
+</div>
+
+<ng-template #notificationMenu>
+  <div hlmDropdownMenu class="w-80">
+    <div class="flex items-center justify-between px-3 py-2">
+      <span hlmDropdownMenuLabel class="p-0">Notifications</span>
+      @if (unreadCount() > 0) {
+        <button hlmBtn variant="ghost" size="sm" class="h-auto px-2 py-1 text-xs" (click)="markAllRead()">
+          Mark all read
+        </button>
+      }
+    </div>
+    <div hlmDropdownMenuSeparator></div>
+    @if (notifications().length === 0) {
+      <div class="text-muted-foreground px-3 py-6 text-center text-sm">
+        No new notifications
+      </div>
+    } @else {
+      @for (notification of notifications(); track notification.id) {
+        <button
+          hlmDropdownMenuItem
+          class="flex flex-col items-start gap-0.5 py-2"
+          (click)="markRead(notification.id!)"
+        >
+          <div class="flex w-full items-center gap-2">
+            <span class="flex-1 truncate text-sm font-medium">{{ notification.title }}</span>
+            @if (!notification.read) {
+              <span class="bg-primary h-2 w-2 shrink-0 rounded-full"></span>
+            }
+          </div>
+          <span class="text-muted-foreground text-xs">{{ notification.message }}</span>
+        </button>
+      }
+    }
+  </div>
+</ng-template>

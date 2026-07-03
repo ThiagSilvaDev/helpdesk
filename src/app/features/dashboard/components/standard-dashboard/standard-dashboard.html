@@ -1,4 +1,8 @@
 <div class="grid gap-8">
+  <div class="flex items-center justify-end">
+    <app-create-ticket-sheet (ticketCreated)="facade.refresh()" />
+  </div>
+
   <app-dashboard-summary-cards [cards]="cards()" />
 
   <app-tickets-table

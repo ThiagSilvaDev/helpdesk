@@ -40,6 +40,11 @@ export class DashboardDataService {
     void this.loadTickets();
   }
 
+  refresh(): void {
+    void this.loadUsers();
+    void this.loadTickets();
+  }
+
   private async loadUsers(): Promise<void> {
     try {
       const response = await firstValueFrom(

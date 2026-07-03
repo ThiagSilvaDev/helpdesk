@@ -1,0 +1,104 @@
+<hlm-sheet>
+  <button hlmSheetTrigger hlmBtn variant="default">New Ticket</button>
+
+  <hlm-sheet-content *hlmSheetPortal="let ctx" class="sm:max-w-md">
+    <hlm-sheet-header>
+      <h3 hlmSheetTitle>Create Ticket</h3>
+      <p hlmSheetDescription>
+        Open a new support request.
+      </p>
+    </hlm-sheet-header>
+
+    <div class="py-6">
+      @if (errorMessage()) {
+        <div class="mb-4 rounded-md bg-rose-50 p-4">
+          <p class="text-sm text-rose-700">{{ errorMessage() }}</p>
+        </div>
+      }
+
+      <form (submit)="$event.preventDefault(); submitForm(ctx)" class="grid gap-4">
+        <div class="grid gap-2">
+          <label hlmLabel for="ticket-title">Title</label>
+          <input
+            id="ticket-title"
+            hlmInput
+            type="text"
+            [formField]="ticketForm.title"
+            placeholder="Brief summary of the issue"
+            class="w-full"
+          />
+          @for (error of fieldErrors(ticketForm.title); track error.message) {
+            <p class="text-sm text-rose-500">{{ error.message }}</p>
+          }
+        </div>
+
+        <div class="grid gap-2">
+          <label hlmLabel for="ticket-description">Description</label>
+          <textarea
+            id="ticket-description"
+            hlmInput
+            [formField]="ticketForm.description"
+            placeholder="Detailed description of the issue"
+            class="min-h-[120px] w-full"
+          ></textarea>
+          @for (error of fieldErrors(ticketForm.description); track error.message) {
+            <p class="text-sm text-rose-500">{{ error.message }}</p>
+          }
+        </div>
+
+        @if (facade.isStaff()) {
+          <div class="grid gap-2">
+            <label hlmLabel for="ticket-priority">Priority</label>
+            <select
+              id="ticket-priority"
+              hlmInput
+              [formField]="ticketForm.priority"
+              class="w-full"
+            >
+              @for (p of priorities; track p) {
+                <option [value]="p">{{ p }}</option>
+              }
+            </select>
+            @for (error of fieldErrors(ticketForm.priority); track error.message) {
+              <p class="text-sm text-rose-500">{{ error.message }}</p>
+            }
+          </div>
+
+          <div class="grid gap-2">
+            <label hlmLabel for="ticket-requester">Requester ID</label>
+            <input
+              id="ticket-requester"
+              hlmInput
+              type="number"
+              [formField]="ticketForm.requesterId"
+              placeholder="User ID of the client"
+              class="w-full"
+            />
+            @for (error of fieldErrors(ticketForm.requesterId); track error.message) {
+              <p class="text-sm text-rose-500">{{ error.message }}</p>
+            }
+          </div>
+        }
+
+        <hlm-sheet-footer class="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            hlmBtn
+            variant="outline"
+            (click)="ctx.close()"
+            [disabled]="submitting()"
+          >
+            Cancel
+          </button>
+          <button type="submit" hlmBtn [disabled]="submitting()">
+            @if (submitting()) {
+              Creating...
+            } @else {
+              Create Ticket
+            }
+          </button>
+        </hlm-sheet-footer>
+      </form>
+    </div>
+  </hlm-sheet-content>
+</hlm-sheet>

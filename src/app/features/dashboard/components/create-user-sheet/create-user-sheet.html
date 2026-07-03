@@ -1,0 +1,103 @@
+<hlm-sheet>
+  <button hlmSheetTrigger hlmBtn variant="default">New User</button>
+
+  <hlm-sheet-content *hlmSheetPortal="let ctx" class="sm:max-w-md">
+    <hlm-sheet-header>
+      <h3 hlmSheetTitle>Create User</h3>
+      <p hlmSheetDescription>
+        Add a new user to the system.
+      </p>
+    </hlm-sheet-header>
+
+    <div class="py-6">
+      @if (errorMessage()) {
+        <div class="mb-4 rounded-md bg-rose-50 p-4">
+          <p class="text-sm text-rose-700">{{ errorMessage() }}</p>
+        </div>
+      }
+
+      <form (submit)="$event.preventDefault(); submitForm(ctx)" class="grid gap-4">
+        <div class="grid gap-2">
+          <label hlmLabel for="user-name">Name</label>
+          <input
+            id="user-name"
+            hlmInput
+            type="text"
+            [formField]="userForm.name"
+            placeholder="Full name"
+            class="w-full"
+          />
+          @for (error of fieldErrors(userForm.name); track error.message) {
+            <p class="text-sm text-rose-500">{{ error.message }}</p>
+          }
+        </div>
+
+        <div class="grid gap-2">
+          <label hlmLabel for="user-email">Email</label>
+          <input
+            id="user-email"
+            hlmInput
+            type="email"
+            [formField]="userForm.email"
+            placeholder="user@example.com"
+            class="w-full"
+          />
+          @for (error of fieldErrors(userForm.email); track error.message) {
+            <p class="text-sm text-rose-500">{{ error.message }}</p>
+          }
+        </div>
+
+        <div class="grid gap-2">
+          <label hlmLabel for="user-password">Password</label>
+          <input
+            id="user-password"
+            hlmInput
+            type="password"
+            [formField]="userForm.password"
+            placeholder="Password (min 8 chars)"
+            class="w-full"
+          />
+          @for (error of fieldErrors(userForm.password); track error.message) {
+            <p class="text-sm text-rose-500">{{ error.message }}</p>
+          }
+        </div>
+
+        <div class="grid gap-2">
+          <label hlmLabel for="user-role">Role</label>
+          <select
+            id="user-role"
+            hlmInput
+            [formField]="userForm.role"
+            class="w-full"
+          >
+            @for (r of roles; track r) {
+              <option [value]="r">{{ r }}</option>
+            }
+          </select>
+          @for (error of fieldErrors(userForm.role); track error.message) {
+            <p class="text-sm text-rose-500">{{ error.message }}</p>
+          }
+        </div>
+
+        <hlm-sheet-footer class="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            hlmBtn
+            variant="outline"
+            (click)="ctx.close()"
+            [disabled]="submitting()"
+          >
+            Cancel
+          </button>
+          <button type="submit" hlmBtn [disabled]="submitting()">
+            @if (submitting()) {
+              Creating...
+            } @else {
+              Create User
+            }
+          </button>
+        </hlm-sheet-footer>
+      </form>
+    </div>
+  </hlm-sheet-content>
+</hlm-sheet>

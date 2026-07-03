@@ -16,6 +16,7 @@ import { HlmButtonImports } from '@app/shared/ui/helm/button';
 import { HlmDropdownMenuImports } from '@app/shared/ui/helm/dropdown-menu';
 import { HlmIconImports } from '@app/shared/ui/helm/icon';
 import { HlmSidebarImports } from '@app/shared/ui/helm/sidebar';
+import { NotificationBellComponent } from '../notification-bell/notification-bell';
 import {
   DashboardCurrentUser,
   DashboardNavItem,
@@ -24,7 +25,7 @@ import {
 
 @Component({
   selector: 'app-dashboard-sidebar',
-  imports: [HlmDropdownMenuImports, HlmIconImports, HlmSidebarImports, RouterLink],
+  imports: [HlmDropdownMenuImports, HlmIconImports, HlmSidebarImports, NotificationBellComponent, RouterLink],
   templateUrl: './dashboard-sidebar.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [

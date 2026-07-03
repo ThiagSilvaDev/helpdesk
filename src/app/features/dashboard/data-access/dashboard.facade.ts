@@ -28,6 +28,12 @@ export class DashboardFacade {
 
   readonly isAdmin = computed(() => this.identity.roles().some(isAdminRole));
 
+  readonly isStaff = computed(() =>
+    this.identity.roles().some((r) => isAdminRole(r) || isTechnicianRole(r)),
+  );
+
+  readonly currentUserId = computed(() => this.identity.claims().userId);
+
   readonly adminCount = computed(
     () =>
       this.data.users().filter((user) => user.active !== false && isAdminRole(user.role)).length,
@@ -128,6 +134,10 @@ export class DashboardFacade {
 
   init(): void {
     this.data.init();
+  }
+
+  refresh(): void {
+    this.data.refresh();
   }
 
   private readonly currentUserRecord = computed<UserResponse | undefined>(() => {
