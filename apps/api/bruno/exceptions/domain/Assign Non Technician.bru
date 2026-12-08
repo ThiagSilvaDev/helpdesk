@@ -1,0 +1,21 @@
+meta {
+  name: Assign Non Technician
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/api/staff/tickets/{{ticketId}}/technician
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "technicianId": {{userId}}
+  }
+}

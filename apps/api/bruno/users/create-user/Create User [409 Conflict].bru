@@ -1,0 +1,24 @@
+meta {
+  name: Create User [409 Conflict]
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/users
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Duplicate User",
+    "email": "{{login_email}}",
+    "password": "User@123456",
+    "role": "ROLE_USER"
+  }
+}

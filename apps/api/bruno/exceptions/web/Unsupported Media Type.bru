@@ -1,0 +1,20 @@
+meta {
+  name: Unsupported Media Type
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/users
+  body: text
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+  Content-Type: text/plain
+}
+
+body:text {
+  this is not json
+}

@@ -1,0 +1,15 @@
+meta {
+  name: User Not Found
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/users/999999
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}

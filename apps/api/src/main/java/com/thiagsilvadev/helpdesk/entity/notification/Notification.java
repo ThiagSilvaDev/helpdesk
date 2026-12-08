@@ -1,0 +1,138 @@
+package com.thiagsilvadev.helpdesk.entity.notification;
+
+import com.thiagsilvadev.helpdesk.entity.AuditableEntity;
+import com.thiagsilvadev.helpdesk.entity.DomainAssert;
+import com.thiagsilvadev.helpdesk.entity.user.User;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.UUID;
+
+@Entity
+@Table(name = "notifications")
+public class Notification extends AuditableEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recipient_id", nullable = false, updatable = false)
+    private User recipient;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 80, updatable = false)
+    private NotificationType type;
+
+    @Column(nullable = false, updatable = false)
+    private String title;
+
+    @Column(nullable = false, columnDefinition = "text", updatable = false)
+    private String message;
+
+    @Column(updatable = false)
+    private Long ticketId;
+
+    @Column(updatable = false)
+    private Long commentId;
+
+    @Column(updatable = false)
+    private Long actorUserId;
+
+    @Column(nullable = false, unique = true, updatable = false)
+    private UUID sourceEventId;
+
+    private Instant readAt;
+
+    protected Notification() {}
+
+    private Notification(
+            User recipient,
+            NotificationType type,
+            String title,
+            String message,
+            Long ticketId,
+            Long commentId,
+            Long actorUserId,
+            UUID sourceEventId) {
+        this.recipient = DomainAssert.requireNonNull(recipient, "recipient");
+        this.type = DomainAssert.requireNonNull(type, "type");
+        this.title = DomainAssert.requireTrimmedText(title, "title");
+        this.message = DomainAssert.requireTrimmedText(message, "message");
+        this.ticketId = ticketId;
+        this.commentId = commentId;
+        this.actorUserId = actorUserId;
+        this.sourceEventId = DomainAssert.requireNonNull(sourceEventId, "sourceEventId");
+    }
+
+    public static Notification create(
+            User recipient,
+            NotificationType type,
+            String title,
+            String message,
+            Long ticketId,
+            Long commentId,
+            Long actorUserId,
+            UUID sourceEventId) {
+        return new Notification(recipient, type, title, message, ticketId, commentId, actorUserId, sourceEventId);
+    }
+
+    public void markAsRead(Instant readAt) {
+        if (this.readAt == null) {
+            this.readAt = readAt;
+        }
+    }
+
+    public boolean isRead() {
+        return readAt != null;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public User getRecipient() {
+        return recipient;
+    }
+
+    public NotificationType getType() {
+        return type;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public Long getTicketId() {
+        return ticketId;
+    }
+
+    public Long getCommentId() {
+        return commentId;
+    }
+
+    public Long getActorUserId() {
+        return actorUserId;
+    }
+
+    public UUID getSourceEventId() {
+        return sourceEventId;
+    }
+
+    public Instant getReadAt() {
+        return readAt;
+    }
+}

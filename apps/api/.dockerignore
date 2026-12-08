@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!.dockerignore
+!.mvn/
+!.mvn/**
+!mvnw
+!pom.xml
+!src/
+!src/**
+!target/
+target/*
+!target/app.jar
