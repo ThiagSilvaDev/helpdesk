@@ -1,0 +1,87 @@
+<form hlmCard class="grid w-full max-w-md gap-6" (submit)="onSubmit($event)" novalidate>
+  <div hlmCardHeader class="grid gap-3">
+    <h1 hlmCardTitle class="text-3xl sm:text-4xl">Sign in</h1>
+    <p hlmCardDescription>
+      Use your registered email address and password to continue to the helpdesk.
+    </p>
+  </div>
+
+  <div hlmCardContent class="grid gap-6">
+    @if (errorMessage()) {
+      <div
+        class="border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+        role="alert"
+      >
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <div class="grid gap-2">
+      <label hlmLabel for="email" class="text-sm font-medium">Email</label>
+      <input
+        hlmInput
+        id="email"
+        type="email"
+        class="h-12 text-[15px] shadow-sm"
+        [formField]="loginForm.email"
+        placeholder="name@company.com"
+        autocomplete="email"
+        [attr.aria-describedby]="fieldErrors(loginForm.email).length ? emailErrorId : null"
+        [attr.aria-invalid]="fieldErrors(loginForm.email).length > 0"
+      />
+
+      @if (fieldErrors(loginForm.email).length) {
+        <ul [id]="emailErrorId" class="grid gap-1 text-sm text-destructive">
+          @for (error of fieldErrors(loginForm.email); track $index) {
+            <li>{{ error.message }}</li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="grid gap-2">
+      <label hlmLabel for="password" class="text-sm font-medium">Password</label>
+      <div class="relative">
+        <input
+          hlmInput
+          id="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          class="h-12 pr-12 text-[15px] shadow-sm"
+          [formField]="loginForm.password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          [attr.aria-describedby]="fieldErrors(loginForm.password).length ? passwordErrorId : null"
+          [attr.aria-invalid]="fieldErrors(loginForm.password).length > 0"
+        />
+        <button
+          hlmBtn
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          class="absolute top-1/2 right-2 -translate-y-1/2"
+          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          [attr.aria-pressed]="showPassword()"
+          (pointerdown)="preserveInputFocus($event)"
+          (click)="togglePasswordVisibility()"
+        >
+          <ng-icon hlmIcon size="sm" [name]="showPassword() ? 'lucideEye' : 'lucideEyeClosed'" />
+          <span class="sr-only">{{ showPassword() ? 'Hide password' : 'Show password' }}</span>
+        </button>
+      </div>
+
+      @if (fieldErrors(loginForm.password).length) {
+        <ul [id]="passwordErrorId" class="grid gap-1 text-sm text-destructive">
+          @for (error of fieldErrors(loginForm.password); track $index) {
+            <li>{{ error.message }}</li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+
+  <div hlmCardFooter>
+    <button hlmBtn type="submit" size="lg" [disabled]="submitting()" class="w-full">
+      {{ submitting() ? 'Signing in...' : 'Continue to helpdesk' }}
+    </button>
+  </div>
+</form>

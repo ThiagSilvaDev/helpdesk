@@ -1,0 +1,16 @@
+<div class="grid gap-8">
+  <div class="flex items-center justify-end">
+    <app-create-ticket-sheet (ticketCreated)="facade.refresh()" />
+  </div>
+
+  <app-dashboard-summary-cards [cards]="cards()" />
+
+  <app-tickets-table
+    [caption]="'Your dashboard is scoped to open tickets that still need follow-up.'"
+    [description]="ticketRows().length + ' ticket(s) currently visible on ' + dashboardPath() + '.'"
+    [eyebrow]="'Main Queue'"
+    [rows]="ticketRows()"
+    [sectionId]="'tickets'"
+    [title]="'Open tickets'"
+  />
+</div>

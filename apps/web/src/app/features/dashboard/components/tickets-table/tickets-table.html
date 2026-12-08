@@ -1,0 +1,54 @@
+<section [id]="sectionId()" hlmCard class="border-border/80 bg-card overflow-hidden scroll-mt-28">
+  <div hlmCardHeader class="grid gap-2 border-b border-border/70">
+    <p class="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
+      {{ eyebrow() }}
+    </p>
+    <div class="grid gap-1">
+      <h2 hlmCardTitle class="text-2xl">{{ title() }}</h2>
+      <p hlmCardDescription>{{ description() }}</p>
+    </div>
+  </div>
+
+  <div hlmCardContent class="p-0">
+    <div hlmTableContainer>
+      <table hlmTable class="bg-card">
+        <caption hlmCaption class="px-4 pb-4 text-left sm:px-6">
+          {{
+            caption()
+          }}
+        </caption>
+        <thead hlmTHead class="bg-muted/40">
+          <tr hlmTr class="border-border/70">
+            <th hlmTh>ID</th>
+            <th hlmTh>Title</th>
+            <th hlmTh>Priority</th>
+            <th hlmTh>Client</th>
+            <th hlmTh>Technician</th>
+            <th hlmTh>Created</th>
+          </tr>
+        </thead>
+
+        <tbody hlmTBody>
+          @for (ticket of rows(); track ticket.id) {
+            <tr hlmTr class="hover:bg-muted/30 border-border/60 transition-colors">
+              <td hlmTd>
+                {{ ticket.id }}
+              </td>
+              <td hlmTd>{{ ticket.title }}</td>
+              <td hlmTd>{{ ticket.priority }}</td>
+              <td hlmTd>{{ ticket.clientName }}</td>
+              <td hlmTd>{{ ticket.technicianName }}</td>
+              <td hlmTd>{{ ticket.createdAt }}</td>
+            </tr>
+          } @empty {
+            <tr hlmTr>
+              <td hlmTd colspan="5" class="text-muted-foreground py-8 text-center">
+                No tickets found for this view.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

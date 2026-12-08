@@ -1,0 +1,44 @@
+<div hlmSidebarWrapper class="mx-auto max-w7xl" style="--sidebar-width: 13rem;">
+  <app-dashboard-sidebar
+    [activeSection]="activeSection"
+    [currentUser]="facade.currentUser()"
+    [menuItems]="facade.menuItems()"
+    (logoutRequested)="logout()"
+  />
+
+  <main hlmSidebarInset>
+    <div class="grid gap-8 p-4 sm:p-6 lg:p-8">
+      <div class="flex items-center justify-between gap-3">
+        <div class="grid gap-1">
+          <p class="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
+            Ticket Workspace
+          </p>
+          <h2 class="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
+            Ticket queue
+          </h2>
+        </div>
+        <app-create-ticket-sheet (ticketCreated)="facade.refresh()" />
+      </div>
+
+      <header class="grid gap-3">
+        <div class="grid gap-2">
+          <p class="text-muted-foreground max-w-3xl text-sm leading-6 sm:text-base">
+            Review the active helpdesk queue in a dedicated view, with the same counts and context
+            from the dashboard but focused on ticket flow.
+          </p>
+        </div>
+      </header>
+
+      <app-dashboard-summary-cards [cards]="facade.summaryCards()" />
+
+      <app-tickets-table
+        [caption]="'This route keeps the full ticket queue in focus for triage, assignment, and follow-up.'"
+        [description]="facade.ticketRows().length + ' ticket(s) currently visible on ' + ticketsPath + '.'"
+        [eyebrow]="'Queue'"
+        [rows]="facade.ticketRows()"
+        [sectionId]="'tickets'"
+        [title]="'All tickets'"
+      />
+    </div>
+  </main>
+</div>

@@ -1,0 +1,49 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "baseUrl": ".",
+    "paths": {
+      "@app/*": ["./src/app/*"],
+      "@spartan-ng/helm/card": ["./src/app/shared/ui/helm/card/src/index.ts"],
+      "@spartan-ng/helm/utils": ["./src/app/shared/ui/helm/utils/src/index.ts"],
+      "@spartan-ng/helm/button": ["./src/app/shared/ui/helm/button/src/index.ts"],
+      "@spartan-ng/helm/input": ["./src/app/shared/ui/helm/input/src/index.ts"],
+      "@spartan-ng/helm/label": ["./src/app/shared/ui/helm/label/src/index.ts"],
+      "@spartan-ng/helm/icon": ["./src/app/shared/ui/helm/icon/src/index.ts"],
+      "@spartan-ng/helm/navigation-menu": ["./src/app/shared/ui/helm/navigation-menu/src/index.ts"],
+      "@spartan-ng/helm/sidebar": ["./src/app/shared/ui/helm/sidebar/src/index.ts"],
+      "@spartan-ng/helm/separator": ["./src/app/shared/ui/helm/separator/src/index.ts"],
+      "@spartan-ng/helm/sheet": ["./src/app/shared/ui/helm/sheet/src/index.ts"],
+      "@spartan-ng/helm/skeleton": ["./src/app/shared/ui/helm/skeleton/src/index.ts"],
+      "@spartan-ng/helm/tooltip": ["./src/app/shared/ui/helm/tooltip/src/index.ts"],
+      "@spartan-ng/helm/dropdown-menu": ["./src/app/shared/ui/helm/dropdown-menu/src/index.ts"],
+      "@spartan-ng/helm/badge": ["./src/app/shared/ui/helm/badge/src/index.ts"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}
